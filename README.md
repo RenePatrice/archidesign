@@ -6,11 +6,16 @@ Site institutionnel, demande de devis et back-office d’ARCHI-DESIGN GUINÉE SA
 - **Site public** : direction « Habiter » — chaleureux, photographique, palette forêt / sable / ocre.
   5 pôles et 20 prestations, réalisations (portfolio + études de cas), actualités, contact,
   demande de devis en 4 étapes avec pièces jointes et numéro de suivi `AD-AAAA-XXXXXX`, page de suivi.
-- **Back-office** `/admin` : React-Bootstrap, Highcharts, DataTables — tableau de bord, devis,
-  messages, réalisations, actualités, témoignages, utilisateurs & rôles, journal d’audit, mon compte.
+- **Boutique** : catalogue (recherche, catégories, tri), fiche produit, panier, commande en 3 étapes
+  (retrait ou livraison, paiement à la réception) avec numéro `CMD-AAAA-XXXXXX`. Prix toujours recalculés
+  côté serveur ; le stock est réservé à la commande et rendu en cas d’annulation.
+- **Formations** : catalogue et pages parcours (compétences visées, programme, prérequis, sessions,
+  préinscription en ligne).
+- **Back-office** `/admin` : React-Bootstrap, Highcharts, DataTables — thème clair / sombre, recherche
+  rapide (Ctrl K), tableau de bord, devis, messages, **commandes, produits, inscriptions, formations,
+  sessions**, réalisations, actualités, témoignages, utilisateurs & rôles, journal d’audit, paramètres.
 - **Backend maison** : PostgreSQL, authentification, sessions, rôles, fichiers — aucun service tiers.
-- **Niveaux 2/3 préparés** : tables boutique, commandes, formations, inscriptions, suivi de projet
-  client et notifications déjà présentes dans le schéma (sans interface pour l’instant).
+- **Niveau 3 préparé** : suivi de projet client et notifications (tables présentes, sans interface).
 
 ## Stack
 
@@ -31,7 +36,8 @@ pnpm dev            # http://localhost:3000
 Sans `DATABASE_URL`, l’application utilise une **base PostgreSQL embarquée (PGlite)** dans
 `.local-data/pg` (ignoré par git). Les migrations s’appliquent seules. À la première connexion,
 le compte local est créé : **admin@archidesign.local / archidesign** (développement uniquement).
-Supprimez `.local-data/` pour repartir de zéro. Les e-mails sont affichés dans le terminal.
+Supprimez `.local-data/` pour repartir de zéro (à faire aussi si la base embarquée ne démarre plus
+après un arrêt brutal du serveur). Les e-mails sont affichés dans le terminal.
 
 ## Production
 
@@ -58,7 +64,8 @@ un serveur Node (VPS) n’a pas cette limite.
 | `admin` | devis, messages, contenus, journal d’audit |
 | `commercial` | devis et messages |
 | `editeur` | réalisations, actualités, témoignages, médias |
-| `formations`, `boutique` | modules du niveau 2 (préparés) |
+| `boutique` | produits et commandes |
+| `formations` | formations, sessions et inscriptions |
 
 Les droits (`src/lib/auth/permissions.ts`) sont vérifiés côté serveur sur chaque page, action et route de fichier.
 
@@ -73,10 +80,19 @@ Les droits (`src/lib/auth/permissions.ts`) sont vérifiés côté serveur sur ch
 
 ## Images
 
-Les photos du site sont des **illustrations** (jamais présentées comme des réalisations) listées dans
-`src/content/imagery.ts`, avec leur prompt de génération. Tant qu’une image n’est pas disponible,
-un visuel d’attente élégant s’affiche. Pour en ajouter une : déposer `public/images/<clé>.jpg` puis
-passer `available: true`. Remplacez-les par les photos d’ARCHI-DESIGN dès que possible.
+Les photos du site sont des **illustrations libres de droits** (CC0, via Openverse : StockSnap et
+rawpixel), jamais présentées comme des réalisations : chacune porte la mention « Illustration » et les
+crédits figurent dans les mentions légales. Liste et crédits : `src/content/imagery.ts`. Pour remplacer
+une image par une photo d’ARCHI-DESIGN, déposez-la sous le même nom dans `public/images/<clé>.jpg`.
+
+## Boutique de démonstration
+
+Tant qu’aucun produit n’est mis en vente dans `/admin/produits`, la boutique affiche un **catalogue de
+démonstration** (produits, prix et stocks fictifs, bandeau visible, pages `noindex`). Ces produits ne
+peuvent être commandés qu’en mode local (ou avec `SHOP_DEMO_ORDERS=1`). Dès le premier produit réel
+publié, le catalogue de démonstration disparaît. Même principe pour les formations : le catalogue de base
+(issu du cahier des charges) s’affiche jusqu’à la publication de formations depuis le back-office, qui
+propose de les pré-remplir.
 
 ## Contenu à confirmer avant la mise en ligne
 

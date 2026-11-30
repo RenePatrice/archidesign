@@ -44,7 +44,7 @@ export function AddToCart({ product }: { product: Item }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <QtyStepper value={qty} onChange={(n) => setQty(Math.max(1, n))} label="Quantité" />
-      <button type="button" onClick={() => cart.add(toLine(product), qty)} className={buttonClass("accent", "lg", "flex-1 sm:flex-none sm:px-10")}>
+      <button type="button" onClick={() => cart.add(toLine(product), qty)} className={buttonClass("accent", "lg", "flex-1 whitespace-nowrap px-5 sm:flex-none sm:px-10")}>
         <ShoppingBag className="size-5" />
         Ajouter au panier
       </button>

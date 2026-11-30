@@ -45,8 +45,8 @@ export function ContactForm() {
 
   if (sent) {
     return (
-      <div role="status" className="bg-linen p-8 md:p-10">
-        <span className="flex size-11 items-center justify-center bg-forest-soft text-paper">
+      <div role="status" className="rounded-[1.5rem] bg-linen p-8 md:p-10">
+        <span className="flex size-11 items-center justify-center rounded-full bg-forest-soft text-paper">
           <Check aria-hidden className="size-5" />
         </span>
         <p className="mt-6 font-display text-3xl">Message envoyé.</p>
