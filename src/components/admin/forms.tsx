@@ -69,7 +69,7 @@ export function MediaInput({ name, label, defaultValue, error }: { name: string;
         // eslint-disable-next-line @next/next/no-img-element -- admin preview of an arbitrary URL
         <img src={value} alt="" className="d-block w-100 rounded mb-2 border" style={{ aspectRatio: "16/10", objectFit: "cover" }} />
       ) : (
-        <div className="rounded mb-2 border border-dashed bg-light d-grid text-body-secondary small" style={{ aspectRatio: "16/10", placeItems: "center" }}>
+        <div className="rounded-3 mb-2 dropzone-empty d-grid small" style={{ aspectRatio: "16/10", placeItems: "center" }}>
           Aucune image
         </div>
       )}

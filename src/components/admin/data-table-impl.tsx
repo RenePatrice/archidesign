@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import DataTable from "datatables.net-react";
 import DT from "datatables.net-bs5";
 import "datatables.net-responsive-bs5";
-import { MessageBadge, QuoteBadge } from "./ui";
+import { EnrollmentBadge, MessageBadge, OrderBadge, Pill, QuoteBadge, SessionBadge, StockBadge } from "./ui";
 import type { DataGridProps } from "./data-table";
 
 // register the Bootstrap 5 styling (DataTables plugin API, not a React hook)
@@ -13,6 +13,7 @@ const registerStyling = DataTable.use.bind(DataTable);
 registerStyling(DT);
 
 const dateFmt = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric", timeZone: "Africa/Conakry" });
+const dayFmt = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
 const dateTimeFmt = new Intl.DateTimeFormat("fr-FR", {
   day: "2-digit",
   month: "2-digit",
@@ -56,6 +57,32 @@ function cell(kind: string | undefined, value: unknown, row: Row, href?: string,
     case "datetime":
       content = value ? <span className="text-nowrap small">{dateTimeFmt.format(new Date(String(value)))}</span> : "—";
       break;
+    case "day":
+      content = value ? <span className="text-nowrap">{dayFmt.format(new Date(`${String(value)}T00:00:00Z`))}</span> : "—";
+      break;
+    case "gnf":
+      content = value == null ? <span className="text-muted-2">Sur demande</span> : <span className="text-nowrap fw-medium" style={{ fontVariantNumeric: "tabular-nums" }}>{Number(value).toLocaleString("fr-FR")} GNF</span>;
+      break;
+    case "stock":
+      content = <StockBadge stock={Number(value)} alert={Number(row.stock_alert ?? 0)} />;
+      break;
+    case "image":
+      content = value ? (
+        // eslint-disable-next-line @next/next/no-img-element -- admin thumbnail of an arbitrary URL
+        <img src={String(value)} alt="" className="thumb" loading="lazy" />
+      ) : (
+        <span className="thumb d-inline-block" />
+      );
+      break;
+    case "orderStatus":
+      content = <OrderBadge status={String(value)} />;
+      break;
+    case "enrollmentStatus":
+      content = <EnrollmentBadge status={String(value)} />;
+      break;
+    case "sessionStatus":
+      content = <SessionBadge status={String(value)} />;
+      break;
     case "quoteStatus":
       content = <QuoteBadge status={String(value)} />;
       break;
@@ -63,11 +90,7 @@ function cell(kind: string | undefined, value: unknown, row: Row, href?: string,
       content = <MessageBadge status={String(value)} />;
       break;
     case "published":
-      content = value ? (
-        <span className="badge rounded-pill text-bg-success">Publié</span>
-      ) : (
-        <span className="badge rounded-pill text-bg-light border">Brouillon</span>
-      );
+      content = value ? <Pill variant="success">Publié</Pill> : <Pill variant="secondary">Brouillon</Pill>;
       break;
     case "bool":
       content = value ? "Oui" : "Non";
@@ -75,7 +98,7 @@ function cell(kind: string | undefined, value: unknown, row: Row, href?: string,
     default:
       content = text;
   }
-  const subText = sub && row[sub] ? <div className="small text-body-secondary text-truncate">{String(row[sub])}</div> : null;
+  const subText = sub && row[sub] ? <div className="small text-muted-2 text-truncate" style={{ maxWidth: "28rem" }}>{String(row[sub])}</div> : null;
   const body = (
     <>
       {content}

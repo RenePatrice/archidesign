@@ -20,7 +20,7 @@ const ORDER_SELECT = `
     FROM orders o`;
 
 const TRAINING_SELECT = `
-  SELECT id, slug, title, summary, program, duration, price_gnf::float8 AS price_gnf, admission, level, format, audience,
+  SELECT id, slug, title, summary, description, theme, program, duration, price_gnf::float8 AS price_gnf, admission, level, format, audience,
          image_url, outcomes, requirements, published, sort_order, created_at, updated_at
     FROM trainings`;
 
@@ -29,6 +29,14 @@ const SESSION_SELECT = `
          to_char(s.ends_on, 'YYYY-MM-DD') AS ends_on, s.seats, s.location, s.schedule, s.status,
          (SELECT count(*)::int FROM enrollments e WHERE e.session_id = s.id AND e.status <> 'annule') AS enrolled
     FROM training_sessions s JOIN trainings t ON t.id = s.training_id`;
+
+const ENROLLMENT_SELECT = `
+  SELECT e.id, e.training_id, coalesce(t.slug, e.training_slug) AS training_slug, t.title AS training_title, e.session_id,
+         to_char(s.starts_on, 'YYYY-MM-DD') AS session_starts_on, e.full_name, e.email, e.phone, e.status::text AS status,
+         e.message, e.created_at
+    FROM enrollments e
+    LEFT JOIN trainings t ON t.id = e.training_id
+    LEFT JOIN training_sessions s ON s.id = e.session_id`;
 
 function wrap(e: unknown, where: string): never {
   const code = (e as { code?: string }).code;
@@ -59,6 +67,10 @@ type CommerceRepo = Pick<
   | "deleteTraining"
   | "upcomingSessions"
   | "listSessions"
+  | "getSession"
+  | "getEnrollment"
+  | "enrollmentsPerWeek"
+  | "countProducts"
   | "saveSession"
   | "deleteSession"
   | "createEnrollment"
@@ -176,7 +188,19 @@ export const commerceRepo: CommerceRepo = {
     return orderWithItems("o.order_number", orderNumber);
   },
   async updateOrderStatus(id, status) {
-    await q(`UPDATE orders SET status = $1::order_status, updated_at = now() WHERE id = $2`, [status, id]);
+    await (await getDb()).transaction(async (tx) => {
+      const [prev] = await tx.query<{ status: string }>(`SELECT status::text AS status FROM orders WHERE id = $1 FOR UPDATE`, [id]);
+      if (!prev) throw new RepoError("failed", "not found");
+      await tx.query(`UPDATE orders SET status = $1::order_status, updated_at = now() WHERE id = $2`, [status, id]);
+      // cancelling gives the reserved stock back; un-cancelling reserves it again
+      const sign = prev.status !== "annulee" && status === "annulee" ? 1 : prev.status === "annulee" && status !== "annulee" ? -1 : 0;
+      if (sign) {
+        await tx.query(
+          `UPDATE products p SET stock = greatest(p.stock + $1 * i.quantity, 0) FROM order_items i WHERE i.order_id = $2 AND i.product_id = p.id`,
+          [sign, id],
+        );
+      }
+    });
   },
   async countOrders(status) {
     return (await q<{ n: number }>(`SELECT count(*)::int AS n FROM orders WHERE status = $1::order_status`, [status]))[0].n;
@@ -218,21 +242,23 @@ export const commerceRepo: CommerceRepo = {
       json(input.requirements),
       input.published,
       input.sort_order,
+      input.description,
+      input.theme,
     ];
     try {
       if (id) {
         const rows = await q<{ id: string }>(
-          `UPDATE trainings SET slug=$1, title=$2, summary=$3, program=$4::jsonb, duration=$5, price_gnf=$6, admission=$7, level=$8,
+          `UPDATE trainings SET description=$16, theme=$17, slug=$1, title=$2, summary=$3, program=$4::jsonb, duration=$5, price_gnf=$6, admission=$7, level=$8,
              format=$9, audience=$10, image_url=$11, outcomes=$12::jsonb, requirements=$13::jsonb, published=$14, sort_order=$15,
-             updated_at=now() WHERE id=$16 RETURNING id`,
+             updated_at=now() WHERE id=$18 RETURNING id`,
           [...params, id],
         );
         if (!rows[0]) throw new RepoError("failed", "not found");
         return rows[0].id;
       }
       const rows = await q<{ id: string }>(
-        `INSERT INTO trainings (slug, title, summary, program, duration, price_gnf, admission, level, format, audience, image_url, outcomes, requirements, published, sort_order)
-         VALUES ($1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13::jsonb,$14,$15) RETURNING id`,
+        `INSERT INTO trainings (slug, title, summary, program, duration, price_gnf, admission, level, format, audience, image_url, outcomes, requirements, published, sort_order, description, theme)
+         VALUES ($1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13::jsonb,$14,$15,$16,$17) RETURNING id`,
         params,
       );
       return rows[0].id;
@@ -251,6 +277,9 @@ export const commerceRepo: CommerceRepo = {
     return trainingId
       ? q<SessionRow>(`${SESSION_SELECT} WHERE s.training_id = $1 ORDER BY s.starts_on DESC`, [trainingId])
       : q<SessionRow>(`${SESSION_SELECT} ORDER BY s.starts_on DESC`);
+  },
+  async getSession(id) {
+    return (await q<SessionRow>(`${SESSION_SELECT} WHERE s.id = $1`, [id]))[0] ?? null;
   },
   async saveSession(id, input) {
     const params = [input.training_id, input.starts_on, input.ends_on, input.seats, input.location, input.schedule, input.status];
@@ -288,16 +317,30 @@ export const commerceRepo: CommerceRepo = {
     }
   },
   async listEnrollments(status) {
-    const sql = `
-      SELECT e.id, e.training_id, coalesce(t.slug, e.training_slug) AS training_slug, t.title AS training_title, e.session_id,
-             to_char(s.starts_on, 'YYYY-MM-DD') AS session_starts_on, e.full_name, e.email, e.phone, e.status::text AS status,
-             e.message, e.created_at
-        FROM enrollments e
-        LEFT JOIN trainings t ON t.id = e.training_id
-        LEFT JOIN training_sessions s ON s.id = e.session_id`;
-    return (status
-      ? q<EnrollmentRow>(`${sql} WHERE e.status = $1::enrollment_status ORDER BY e.created_at DESC LIMIT 2000`, [status])
-      : q<EnrollmentRow>(`${sql} ORDER BY e.created_at DESC LIMIT 2000`)) as Promise<EnrollmentRow[]>;
+    return status
+      ? q<EnrollmentRow>(`${ENROLLMENT_SELECT} WHERE e.status = $1::enrollment_status ORDER BY e.created_at DESC LIMIT 2000`, [status])
+      : q<EnrollmentRow>(`${ENROLLMENT_SELECT} ORDER BY e.created_at DESC LIMIT 2000`);
+  },
+  async getEnrollment(id) {
+    return (await q<EnrollmentRow>(`${ENROLLMENT_SELECT} WHERE e.id = $1`, [id]))[0] ?? null;
+  },
+  async enrollmentsPerWeek(weeks) {
+    return q<{ week: string; count: number }>(
+      `SELECT to_char(w, 'YYYY-MM-DD') AS week, count(e.id)::int AS count
+         FROM generate_series(date_trunc('week', now()) - make_interval(weeks => $1 - 1), date_trunc('week', now()), interval '1 week') AS w
+         LEFT JOIN enrollments e ON date_trunc('week', e.created_at) = w
+        GROUP BY w ORDER BY w`,
+      [weeks],
+    );
+  },
+  async countProducts() {
+    const [r] = await q<{ total: number; published: number; out: number; low: number }>(
+      `SELECT count(*)::int AS total, count(*) FILTER (WHERE published)::int AS published,
+              count(*) FILTER (WHERE published AND stock = 0)::int AS out,
+              count(*) FILTER (WHERE published AND stock > 0 AND stock <= stock_alert)::int AS low
+         FROM products`,
+    );
+    return r;
   },
   async updateEnrollmentStatus(id, status) {
     await q(`UPDATE enrollments SET status = $1::enrollment_status WHERE id = $2`, [status, id]);

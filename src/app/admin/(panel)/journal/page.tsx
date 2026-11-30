@@ -15,7 +15,7 @@ export default async function AuditPage() {
       {!data ? (
         <DbNotice />
       ) : (
-        <div className="card">
+        <div className="card card-table">
           <div className="card-body">
             <DataGrid
               rows={data.map((r) => ({

@@ -28,7 +28,7 @@ export default async function AdminTestimonialsPage() {
       ) : !data.length ? (
         <EmptyState title="Aucun témoignage" text="Ajoutez les retours de vos clients, avec leur accord écrit." action={add} />
       ) : (
-        <div className="card">
+        <div className="card card-table">
           <div className="card-body">
             <DataGrid
               rows={data.map((t) => ({

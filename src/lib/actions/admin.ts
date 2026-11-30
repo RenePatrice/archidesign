@@ -4,9 +4,9 @@ import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { hasBackend } from "@/lib/mode";
-import { createSession, destroySession, ensureDevAdmin, getStaffSession, type StaffSession } from "@/lib/auth/session";
+import { createSession, destroySession, ensureDevAdmin } from "@/lib/auth/session";
 import { hashPassword, temporaryPassword, verifyPassword } from "@/lib/auth/password";
-import { appRoles, can, isStaff, type AppRole, type Permission } from "@/lib/auth/permissions";
+import { appRoles, isStaff, type AppRole } from "@/lib/auth/permissions";
 import { repo, RepoError } from "@/lib/repo";
 import { rateLimit } from "@/lib/security";
 import { quoteStatuses, messageStatuses } from "@/lib/status";
@@ -14,45 +14,9 @@ import { projectCategories } from "@/content/projects";
 import { newsCategories } from "@/content/news";
 import { slugify } from "@/lib/utils";
 
-export type FormState = { ok: boolean; message?: string; fieldErrors?: Record<string, string[] | undefined> } | null;
+import { audit, checkbox, fieldErrors, guard, idField, isImageUrl, optional, optionalUrl, saveError, text, type FormState } from "./admin-helpers";
 
-async function guard(permission: Permission): Promise<StaffSession> {
-  const session = await getStaffSession();
-  if (!session) redirect("/admin/login");
-  if (!can(session.role, permission)) throw new Error("Accès refusé.");
-  return session;
-}
-
-function audit(session: StaffSession, action: string, entity: string, entityId: string | null, details: Record<string, unknown> = {}) {
-  return repo.audit({ actorId: session.userId, action, entity, entityId, details }).catch((e) => console.error("[audit]", e));
-}
-
-const text = (max: number) => z.string().trim().max(max);
-const optional = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .transform((v) => (v === "" ? null : v));
-
-/** https:// URL, or a file stored by the local dev store. */
-const isImageUrl = (v: string) => /^https:\/\//.test(v) || /^\/api\/media\/[0-9a-f-]{36}$/.test(v) || /^\/images\/[\w./-]+$/.test(v);
-const optionalUrl = z
-  .string()
-  .trim()
-  .max(500)
-  .refine((v) => v === "" || isImageUrl(v), "URL https:// attendue.")
-  .transform((v) => (v === "" ? null : v));
-const checkbox = z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean());
-
-function fieldErrors(error: z.ZodError) {
-  return z.flattenError(error).fieldErrors as Record<string, string[]>;
-}
-
-function saveError(e: unknown): FormState {
-  if (e instanceof RepoError && e.code === "duplicate") return { ok: false, message: "Ce slug est déjà utilisé.", fieldErrors: { slug: ["Déjà utilisé."] } };
-  return { ok: false, message: "Enregistrement impossible." };
-}
+export type { FormState };
 
 // ================================================================== auth
 // valid scrypt hash of a random string, used to equalise timing for unknown e-mails
@@ -150,8 +114,6 @@ function parseGallery(raw: string) {
     })
     .filter((g) => isImageUrl(g.url));
 }
-
-const idField = z.uuid().optional().or(z.literal(""));
 
 const projectSchema = z.object({
   id: idField,

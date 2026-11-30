@@ -7,7 +7,23 @@ import type { ReactNode } from "react";
 export type GridColumn = {
   key: string;
   title: string;
-  kind?: "text" | "strong" | "mono" | "date" | "datetime" | "quoteStatus" | "messageStatus" | "published" | "bool";
+  kind?:
+    | "text"
+    | "strong"
+    | "mono"
+    | "date"
+    | "day"
+    | "datetime"
+    | "quoteStatus"
+    | "messageStatus"
+    | "orderStatus"
+    | "enrollmentStatus"
+    | "sessionStatus"
+    | "published"
+    | "bool"
+    | "gnf"
+    | "stock"
+    | "image";
   /** link prefix; the row id is appended (e.g. "/admin/devis/") */
   href?: string;
   /** secondary line taken from another key */

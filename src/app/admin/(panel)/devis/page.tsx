@@ -4,7 +4,7 @@ import { repo } from "@/lib/repo";
 import { quoteStatuses } from "@/lib/status";
 import { getPole } from "@/content/poles";
 import { DataGrid } from "@/components/admin/data-table";
-import { DbNotice, EmptyState, PageHeader } from "@/components/admin/ui";
+import { DbNotice, EmptyState, PageHeader, StatusTabs } from "@/components/admin/ui";
 
 export const metadata = { title: "Demandes de devis" };
 export const instant = false; // session-bound back-office page
@@ -25,21 +25,10 @@ export default async function DevisListPage({ searchParams }: PageProps<"/admin/
     <>
       <PageHeader title="Demandes de devis" subtitle="Toutes les demandes reçues via le formulaire du site." />
 
-      <div className="d-flex flex-wrap gap-2 mb-4" role="navigation" aria-label="Filtrer par statut">
-        {filters.map((f) => {
-          const current = statut === f.value;
-          return (
-            <Link
-              key={f.value ?? "all"}
-              href={f.value ? `/admin/devis?statut=${f.value}` : "/admin/devis"}
-              aria-current={current ? "page" : undefined}
-              className={`btn btn-sm rounded-pill ${current ? "btn-primary" : "btn-outline-secondary"}`}
-            >
-              {f.label} <span className={`badge rounded-pill ms-1 ${current ? "text-bg-light" : "text-bg-secondary"}`}>{f.count}</span>
-            </Link>
-          );
-        })}
-      </div>
+      <StatusTabs
+        label="Filtrer par statut"
+        items={filters.map((f) => ({ href: f.value ? `/admin/devis?statut=${f.value}` : "/admin/devis", label: f.label, count: f.count, current: statut === f.value }))}
+      />
 
       {!result ? (
         <DbNotice />
@@ -56,7 +45,7 @@ export default async function DevisListPage({ searchParams }: PageProps<"/admin/
           }
         />
       ) : (
-        <div className="card">
+        <div className="card card-table">
           <div className="card-body">
             <DataGrid
               rows={result.rows.map((r) => ({

@@ -25,7 +25,7 @@ export default async function AdminProjectsPage() {
       ) : !data.length ? (
         <EmptyState title="Aucune réalisation" text="Ajoutez vos projets livrés : ils remplaceront les fiches « Exemple » dès leur publication." action={add} />
       ) : (
-        <div className="card">
+        <div className="card card-table">
           <div className="card-body">
             <DataGrid
               rows={data.map((p) => ({ id: p.id, title: p.title, slug: `/${p.slug}`, category: categoryLabel(p.category), published: p.published, featured: p.featured, updated_at: p.updated_at }))}

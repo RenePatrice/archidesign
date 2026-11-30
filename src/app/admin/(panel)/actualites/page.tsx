@@ -25,7 +25,7 @@ export default async function AdminNewsPage() {
       ) : !data.length ? (
         <EmptyState title="Aucun article" text="Partagez conseils, tendances et nouvelles de l’entreprise." action={add} />
       ) : (
-        <div className="card">
+        <div className="card card-table">
           <div className="card-body">
             <DataGrid
               rows={data.map((p) => ({ id: p.id, title: p.title, excerpt: p.excerpt, category: newsCategoryLabel(p.category), published: p.published, updated_at: p.updated_at }))}

@@ -332,4 +332,12 @@ ALTER TABLE enrollments ADD COLUMN message text;
 CREATE INDEX enrollments_status_idx ON enrollments (status, created_at DESC);
 `,
   },
+  {
+    id: "003_training_details",
+    sql: /* sql */ `
+ALTER TABLE trainings ADD COLUMN description text NOT NULL DEFAULT '';
+ALTER TABLE trainings ADD COLUMN theme text;
+CREATE INDEX training_sessions_starts_idx ON training_sessions (starts_on);
+`,
+  },
 ];

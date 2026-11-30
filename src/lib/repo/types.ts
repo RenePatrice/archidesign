@@ -206,6 +206,8 @@ export type TrainingRow = {
   slug: string;
   title: string;
   summary: string;
+  description: string;
+  theme: string | null;
   program: { title: string; description?: string }[];
   duration: string | null;
   price_gnf: number | null;
@@ -355,10 +357,14 @@ export type Repo = {
   deleteTraining(id: string): Promise<void>;
   upcomingSessions(): Promise<SessionRow[]>;
   listSessions(trainingId: string | null): Promise<SessionRow[]>;
+  getSession(id: string): Promise<SessionRow | null>;
   saveSession(id: string | null, input: SessionInput): Promise<string>;
   deleteSession(id: string): Promise<void>;
   createEnrollment(input: NewEnrollment): Promise<string>;
   listEnrollments(status: string | null): Promise<EnrollmentRow[]>;
+  getEnrollment(id: string): Promise<EnrollmentRow | null>;
+  enrollmentsPerWeek(weeks: number): Promise<{ week: string; count: number }[]>;
+  countProducts(): Promise<{ total: number; published: number; out: number; low: number }>;
   updateEnrollmentStatus(id: string, status: string): Promise<void>;
   countEnrollments(status: string): Promise<number>;
 

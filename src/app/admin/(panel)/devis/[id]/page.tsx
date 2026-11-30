@@ -117,7 +117,7 @@ export default async function DevisDetailPage({ params }: PageProps<"/admin/devi
                           <Download size={15} /> Télécharger
                         </a>
                       ) : (
-                        <span className="badge text-bg-light border">Non transmis</span>
+                        <span className="pill pill-secondary">Non transmis</span>
                       )}
                     </li>
                   ))}
