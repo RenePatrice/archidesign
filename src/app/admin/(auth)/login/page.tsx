@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/layout/logo";
+import { Illustration } from "@/components/illustrations";
 import { LoginForm } from "@/components/admin/login-form";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { isLocalMode } from "@/lib/mode";
@@ -17,9 +18,10 @@ export default function LoginPage() {
         <Link href="/" aria-label="Retour au site">
           <Logo tone="light" />
         </Link>
-        <p className="max-w-md font-display text-4xl leading-tight">
-          Back-office : demandes de devis, messages et contenus du site.
-        </p>
+        <div>
+          <Illustration name="axonometric" animate className="mb-10 w-full max-w-md text-ivoire/70" />
+          <p className="max-w-md font-display text-4xl leading-tight">Back-office : demandes de devis, messages et contenus du site.</p>
+        </div>
         <p className="text-xs text-ivoire/50">Accès réservé au personnel habilité. Les connexions sont journalisées.</p>
       </div>
       <div className="flex items-center justify-center p-6 md:p-12">

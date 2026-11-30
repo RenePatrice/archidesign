@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requirePermission } from "@/lib/auth/session";
 import { repo } from "@/lib/repo";
-import { AdminHeader, ConfigNotice, Pill, Table } from "@/components/admin/ui";
+import { AdminHeader, ConfigNotice, EmptyState, Pill, Table } from "@/components/admin/ui";
 import { LinkButton } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/utils";
 
@@ -25,8 +25,18 @@ export default async function AdminTestimonialsPage() {
       />
       {!data ? (
         <ConfigNotice />
+      ) : !data.length ? (
+        <EmptyState
+          title="Aucun témoignage"
+          text="Ajoutez uniquement des témoignages authentiques, avec l’accord écrit de leur auteur. La section reste masquée sur le site d’ici là."
+          action={
+            <LinkButton href="/admin/temoignages/nouveau" size="sm">
+              Nouveau témoignage
+            </LinkButton>
+          }
+        />
       ) : (
-        <Table head={["Auteur", "Extrait", "Statut", "Modifié le"]} empty={!data?.length}>
+        <Table head={["Auteur", "Extrait", "Statut", "Modifié le"]}>
           {data?.map((t) => (
             <tr key={t.id} className="hover:bg-ivoire/60">
               <td className="px-4 py-3">

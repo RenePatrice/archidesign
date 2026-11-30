@@ -5,6 +5,7 @@ import { signOut } from "@/lib/actions/admin";
 import { can, roleLabels, type Permission } from "@/lib/auth/permissions";
 import type { StaffSession } from "@/lib/auth/session";
 import { LogoMark } from "@/components/layout/logo";
+import { isLocalMode } from "@/lib/mode";
 import { AdminNavLink } from "./nav-link";
 
 const items: { href: string; label: string; icon: ReactNode; permission: Permission }[] = [
@@ -18,7 +19,7 @@ const items: { href: string; label: string; icon: ReactNode; permission: Permiss
   { href: "/admin/journal", label: "Journal d’audit", icon: <ScrollText className="size-4" />, permission: "audit.view" },
 ];
 
-export function AdminShell({ session, children }: { session: StaffSession; children: ReactNode }) {
+export function AdminShell({ session, badges = {}, children }: { session: StaffSession; badges?: Record<string, number>; children: ReactNode }) {
   const visible = items.filter((i) => can(session.role, i.permission));
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[16rem_1fr]">
@@ -38,12 +39,23 @@ export function AdminShell({ session, children }: { session: StaffSession; child
               <li key={i.href} className="shrink-0">
                 <AdminNavLink href={i.href} exact={i.href === "/admin"}>
                   {i.icon}
-                  {i.label}
+                  <span className="flex-1">{i.label}</span>
+                  {badges[i.href] ? (
+                    <span className="ml-2 inline-flex min-w-5 items-center justify-center rounded-full bg-terracotta px-1.5 py-0.5 text-[0.65rem] font-bold leading-none text-ivoire">
+                      {badges[i.href]}
+                      <span className="sr-only"> en attente</span>
+                    </span>
+                  ) : null}
                 </AdminNavLink>
               </li>
             ))}
           </ul>
         </nav>
+        {isLocalMode ? (
+          <p className="mx-3 mb-3 hidden rounded-sm border border-olive/60 bg-olive/20 px-3 py-2 text-[0.7rem] leading-snug text-ivoire/80 lg:block">
+            <span className="font-bold text-ivoire">Mode local</span> — données dans <code>.local-data/</code>
+          </p>
+        ) : null}
         <div className="hidden border-t border-ivoire/10 p-5 text-sm lg:block">
           <p className="truncate font-semibold">{session.fullName ?? session.email}</p>
           <p className="mt-0.5 text-xs text-ivoire/60">{roleLabels[session.role]}</p>

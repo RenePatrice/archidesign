@@ -3,7 +3,7 @@ import { requirePermission } from "@/lib/auth/session";
 import { repo } from "@/lib/repo";
 import { updateMessageStatus } from "@/lib/actions/admin";
 import { messageStatuses } from "@/lib/status";
-import { AdminHeader, ConfigNotice, Panel, Pill } from "@/components/admin/ui";
+import { AdminHeader, ConfigNotice, EmptyState, Panel, Pill } from "@/components/admin/ui";
 import { cn, formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Messages" };
@@ -74,9 +74,10 @@ export default async function MessagesPage({ searchParams }: PageProps<"/admin/m
           ))}
         </ul>
       ) : (
-        <Panel>
-          <p className="text-sm text-encre">Aucun message.</p>
-        </Panel>
+        <EmptyState
+          title={statut ? "Aucun message avec ce statut" : "Boîte de réception vide"}
+          text="Les messages envoyés depuis la page Contact apparaîtront ici."
+        />
       )}
     </>
   );

@@ -79,3 +79,24 @@ export function FormMessage({ state }: { state: { ok: boolean; message?: string 
     </p>
   );
 }
+
+/** Titled block inside an editor. */
+export function FormSection({ title, description, children, className }: { title: string; description?: string; children: ReactNode; className?: string }) {
+  return (
+    <section className={cn("bg-blanc p-6 shadow-[0_1px_0_rgb(36_37_34/0.06)]", className)}>
+      <h2 className="font-sans text-xs font-bold uppercase tracking-[0.16em] text-encre">{title}</h2>
+      {description ? <p className="mt-1 text-xs text-encre">{description}</p> : null}
+      <div className="mt-5 space-y-6">{children}</div>
+    </section>
+  );
+}
+
+/** Two-column editor: content on the left, sticky settings + save on the right. */
+export function EditorLayout({ main, aside }: { main: ReactNode; aside: ReactNode }) {
+  return (
+    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="min-w-0 space-y-6">{main}</div>
+      <aside className="space-y-6 xl:sticky xl:top-6">{aside}</aside>
+    </div>
+  );
+}

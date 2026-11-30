@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requirePermission } from "@/lib/auth/session";
 import { repo } from "@/lib/repo";
 import { newsCategoryLabel } from "@/content/news";
-import { AdminHeader, ConfigNotice, Pill, Table } from "@/components/admin/ui";
+import { AdminHeader, ConfigNotice, EmptyState, Pill, Table } from "@/components/admin/ui";
 import { LinkButton } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/utils";
 
@@ -26,8 +26,18 @@ export default async function AdminNewsPage() {
       />
       {!data ? (
         <ConfigNotice />
+      ) : !data.length ? (
+        <EmptyState
+          title="Aucun article"
+          text="Le site affiche les articles de conseil fournis tant qu’aucun article n’est publié ici."
+          action={
+            <LinkButton href="/admin/actualites/nouveau" size="sm">
+              Nouvel article
+            </LinkButton>
+          }
+        />
       ) : (
-        <Table head={["Titre", "Catégorie", "Statut", "Modifié le"]} empty={!data?.length}>
+        <Table head={["Titre", "Catégorie", "Statut", "Modifié le"]}>
           {data?.map((p) => (
             <tr key={p.id} className="hover:bg-ivoire/60">
               <td className="px-4 py-3">

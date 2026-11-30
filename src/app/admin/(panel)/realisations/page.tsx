@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requirePermission } from "@/lib/auth/session";
 import { repo } from "@/lib/repo";
 import { categoryLabel } from "@/content/projects";
-import { AdminHeader, ConfigNotice, Pill, Table } from "@/components/admin/ui";
+import { AdminHeader, ConfigNotice, EmptyState, Pill, Table } from "@/components/admin/ui";
 import { LinkButton } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/utils";
 
@@ -26,8 +26,18 @@ export default async function AdminProjectsPage() {
       />
       {!data ? (
         <ConfigNotice />
+      ) : !data.length ? (
+        <EmptyState
+          title="Aucune réalisation"
+          text="Ajoutez vos projets livrés : ils remplaceront les fiches « Exemple » du site dès leur publication."
+          action={
+            <LinkButton href="/admin/realisations/nouveau" size="sm">
+              Nouvelle réalisation
+            </LinkButton>
+          }
+        />
       ) : (
-        <Table head={["Titre", "Catégorie", "Statut", "Modifiée le"]} empty={!data?.length}>
+        <Table head={["Titre", "Catégorie", "Statut", "Modifiée le"]}>
           {data?.map((p) => (
             <tr key={p.id} className="hover:bg-ivoire/60">
               <td className="px-4 py-3">
