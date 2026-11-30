@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   ARCHI-DESIGN GUINÉE — design tokens
+   "Contemporary African Architectural Editorial" (cahier des charges §6)
+   ------------------------------------------------------------------ */
+@theme {
+  --color-ivoire: #f5f1e8;
+  --color-ivoire-deep: #ece5d6;
+  --color-sable: #d8c7ae;
+  --color-sable-deep: #c4ae8d;
+  --color-charbon: #242522;
+  --color-charbon-soft: #3a3b37;
+  --color-terracotta: #a85f42;
+  --color-terracotta-deep: #8c4b31;
+  --color-terracotta-light: #c98a6f;
+  --color-olive: #777b59;
+  --color-olive-deep: #5d6145;
+  --color-blanc: #ffffff;
+  /* muted text on ivory — 4.9:1 on #F5F1E8 */
+  --color-encre: #5b5a52;
+
+  --font-display: var(--font-dm-serif), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-manrope), "Inter", system-ui, sans-serif;
+
+  --text-display: clamp(2.75rem, 1.6rem + 5vw, 6.5rem);
+  --text-display--line-height: 0.98;
+  --text-title: clamp(2rem, 1.4rem + 2.6vw, 3.75rem);
+  --text-title--line-height: 1.05;
+
+  --ease-archi: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-ivoire);
+    color: var(--color-charbon);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-terracotta);
+    color: var(--color-ivoire);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-terracotta);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* 12-column editorial grid */
+  .grid-editorial {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .grid-editorial {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 1.5rem;
+    }
+  }
+  .container-archi {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .container-archi {
+      padding-inline: 2.5rem;
+    }
+  }
+  /* small uppercase label used as section index ("01 — Expertises") */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  /* architectural hairline */
+  .rule {
+    height: 1px;
+    background: currentColor;
+    opacity: 0.18;
+  }
+  /* blueprint grid background */
+  .blueprint {
+    background-image:
+      linear-gradient(to right, rgb(36 37 34 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(36 37 34 / 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .blueprint-dark {
+    background-image:
+      linear-gradient(to right, rgb(245 241 232 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(245 241 232 / 0.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .prose-archi {
+    max-width: 68ch;
+    line-height: 1.75;
+    color: var(--color-charbon-soft);
+  }
+  .prose-archi p + p {
+    margin-top: 1.1em;
+  }
+  .prose-archi h2 {
+    font-size: 1.75rem;
+    margin: 2em 0 0.6em;
+    color: var(--color-charbon);
+  }
+  .prose-archi ul {
+    list-style: none;
+    padding: 0;
+    margin: 1em 0;
+  }
+  .prose-archi li {
+    padding-left: 1.4em;
+    position: relative;
+    margin: 0.4em 0;
+  }
+  .prose-archi li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.75em;
+    width: 0.7em;
+    height: 1px;
+    background: var(--color-terracotta);
+  }
+}
+
+/* stroke-draw animation for line illustrations */
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--len, 1200);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.draw path,
+.draw line,
+.draw polyline,
+.draw rect,
+.draw polygon,
+.draw circle {
+  stroke-dasharray: var(--len, 1200);
+  stroke-dashoffset: var(--len, 1200);
+  animation: draw 2.4s var(--ease-archi) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw path,
+  .draw line,
+  .draw polyline,
+  .draw rect,
+  .draw polygon,
+  .draw circle {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}
