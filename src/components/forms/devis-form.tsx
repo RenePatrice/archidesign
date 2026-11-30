@@ -136,19 +136,19 @@ export function DevisForm({ defaultPole, defaultService }: { defaultPole?: strin
 
   if (done) {
     return (
-      <div role="status" className="bg-charbon p-8 text-ivoire md:p-14">
-        <span className="flex size-12 items-center justify-center bg-terracotta">
+      <div role="status" className="bg-ink p-8 text-paper md:p-14">
+        <span className="flex size-12 items-center justify-center bg-forest">
           <Check aria-hidden className="size-6" />
         </span>
         <h2 className="mt-8 text-title">Demande enregistrée.</h2>
-        <p className="mt-6 max-w-xl text-lg leading-relaxed text-ivoire/80">
+        <p className="mt-6 max-w-xl text-lg leading-relaxed text-paper/80">
           Merci. Notre équipe étudie votre demande et revient vers vous rapidement. Conservez votre numéro de suivi :
         </p>
-        <p className="mt-6 inline-block border border-ivoire/30 px-6 py-4 font-display text-4xl tracking-wide text-sable">
+        <p className="mt-6 inline-block border border-paper/30 px-6 py-4 font-display text-4xl tracking-wide text-sand">
           {done.trackingNumber}
         </p>
         {done.failedUploads.length ? (
-          <p className="mt-6 flex max-w-xl gap-2 text-sm text-terracotta-light">
+          <p className="mt-6 flex max-w-xl gap-2 text-sm text-sun">
             <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
             Certains fichiers n’ont pas pu être transmis ({done.failedUploads.join(", ")}). Vous pourrez les envoyer à notre équipe lors
             de notre prise de contact.
@@ -182,8 +182,8 @@ export function DevisForm({ defaultPole, defaultService }: { defaultPole?: strin
       <ol id="devis-steps" className="grid grid-cols-4 gap-2" aria-label="Étapes de la demande">
         {steps.map((s, i) => (
           <li key={s.title}>
-            <span className={cn("block h-1 transition-colors duration-500", i <= step ? "bg-terracotta" : "bg-charbon/15")} />
-            <span className={cn("mt-3 hidden text-xs font-bold uppercase tracking-[0.14em] sm:block", i === step ? "text-charbon" : "text-encre/70")}>
+            <span className={cn("block h-1.5 rounded-full transition-colors duration-500", i <= step ? "bg-forest" : "bg-ink/10")} />
+            <span className={cn("mt-3 hidden text-xs font-bold uppercase tracking-[0.14em] sm:block", i === step ? "text-ink" : "text-ink-soft/70")}>
               {i + 1}. {s.title}
             </span>
             <span className="sr-only">{i < step ? "(terminée)" : i === step ? "(en cours)" : ""}</span>
@@ -192,7 +192,7 @@ export function DevisForm({ defaultPole, defaultService }: { defaultPole?: strin
       </ol>
 
       <h2 id="devis-step-title" tabIndex={-1} className="mt-12 text-3xl outline-none md:text-4xl">
-        <span className="text-terracotta">{step + 1}/4</span> {steps[step].title}
+        <span className="text-forest">{step + 1}/4</span> {steps[step].title}
       </h2>
 
       <div className="mt-10 space-y-10">
@@ -200,16 +200,16 @@ export function DevisForm({ defaultPole, defaultService }: { defaultPole?: strin
         <fieldset hidden={step !== 0} className="space-y-10">
           <legend className="sr-only">Votre projet</legend>
           <div>
-            <p className="text-[0.72rem] font-bold uppercase tracking-[0.16em] text-encre" id="pole-label">
-              Pôle concerné <span className="text-terracotta">*</span>
+            <p className="text-[0.72rem] font-bold uppercase tracking-[0.16em] text-ink-soft" id="pole-label">
+              Pôle concerné <span className="text-forest">*</span>
             </p>
             <div role="radiogroup" aria-labelledby="pole-label" className="mt-4 grid gap-3 sm:grid-cols-2">
               {poles.map((p) => (
                 <label
                   key={p.slug}
                   className={cn(
-                    "flex cursor-pointer items-start gap-4 border p-4 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-terracotta",
-                    poleSlug === p.slug ? "border-charbon bg-charbon text-ivoire" : "border-charbon/20 hover:border-charbon",
+                    "flex cursor-pointer items-start gap-4 rounded-2xl border p-4 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-forest",
+                    poleSlug === p.slug ? "border-forest bg-forest text-paper" : "border-ink/12 bg-blanc hover:border-forest",
                   )}
                 >
                   <input
@@ -218,7 +218,7 @@ export function DevisForm({ defaultPole, defaultService }: { defaultPole?: strin
                     className="sr-only"
                     {...register("pole", { onChange: () => setValue("service", "") })}
                   />
-                  <span className={cn("font-display text-2xl", poleSlug === p.slug ? "text-terracotta-light" : "text-terracotta")}>{p.number}</span>
+                  <span className={cn("font-display text-2xl", poleSlug === p.slug ? "text-sun" : "text-forest")}>{p.number}</span>
                   <span className="text-sm font-semibold leading-snug">{p.title}</span>
                 </label>
               ))}
@@ -304,22 +304,22 @@ export function DevisForm({ defaultPole, defaultService }: { defaultPole?: strin
         {/* ---------------- step 3 */}
         <fieldset hidden={step !== 2}>
           <legend className="sr-only">Documents</legend>
-          <p className="max-w-2xl text-charbon-soft">
+          <p className="max-w-2xl text-ink-soft">
             Plans, photos, croquis, références ou fichiers à imprimer (facultatif). {ATTACHMENT_MAX_FILES} fichiers maximum, 10 Mo
             chacun — PDF, JPG, PNG, WEBP ou ZIP. Les fichiers d’impression sont vérifiés par notre équipe avant production.
           </p>
           <label
             htmlFor="files"
-            className="mt-8 flex cursor-pointer flex-col items-center justify-center gap-3 border border-dashed border-charbon/30 bg-ivoire-deep/50 px-6 py-12 text-center transition-colors hover:border-terracotta has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-terracotta"
+            className="mt-8 flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[1.5rem] border border-dashed border-ink/25 bg-linen/60 px-6 py-12 text-center transition-colors hover:border-forest has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-forest"
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
               addFiles(e.dataTransfer.files);
             }}
           >
-            <Upload aria-hidden className="size-7 text-terracotta" />
+            <Upload aria-hidden className="size-7 text-forest" />
             <span className="font-semibold">Déposer des fichiers ou parcourir</span>
-            <span className="text-sm text-encre">
+            <span className="text-sm text-ink-soft">
               {files.length}/{ATTACHMENT_MAX_FILES} fichier{files.length > 1 ? "s" : ""}
             </span>
             <input
@@ -335,21 +335,21 @@ export function DevisForm({ defaultPole, defaultService }: { defaultPole?: strin
             />
           </label>
           {fileError ? (
-            <p role="alert" className="mt-3 text-sm font-medium text-terracotta-deep">
+            <p role="alert" className="mt-3 text-sm font-medium text-forest-deep">
               {fileError}
             </p>
           ) : null}
           {files.length ? (
-            <ul className="mt-6 divide-y divide-charbon/10 border-y border-charbon/10">
+            <ul className="mt-6 divide-y divide-ink/10 border-y border-ink/10">
               {files.map((f, i) => (
                 <li key={`${f.name}-${i}`} className="flex items-center gap-3 py-3 text-sm">
-                  <FileText aria-hidden className="size-4 shrink-0 text-olive" />
+                  <FileText aria-hidden className="size-4 shrink-0 text-forest-soft" />
                   <span className="min-w-0 flex-1 truncate">{f.name}</span>
-                  <span className="text-encre">{formatSize(f.size)}</span>
+                  <span className="text-ink-soft">{formatSize(f.size)}</span>
                   <button
                     type="button"
                     onClick={() => setFiles((prev) => prev.filter((_, j) => j !== i))}
-                    className="inline-flex size-9 items-center justify-center hover:text-terracotta"
+                    className="inline-flex size-9 items-center justify-center hover:text-forest"
                     aria-label={`Retirer ${f.name}`}
                   >
                     <X className="size-4" />
@@ -391,7 +391,7 @@ export function DevisForm({ defaultPole, defaultService }: { defaultPole?: strin
             </div>
           </div>
           <fieldset>
-            <legend className="text-[0.72rem] font-bold uppercase tracking-[0.16em] text-encre">Comment préférez-vous être contacté ?</legend>
+            <legend className="text-[0.72rem] font-bold uppercase tracking-[0.16em] text-ink-soft">Comment préférez-vous être contacté ?</legend>
             <div className="mt-4 flex flex-wrap gap-3">
               {(
                 [
@@ -400,7 +400,7 @@ export function DevisForm({ defaultPole, defaultService }: { defaultPole?: strin
                   ["email", "E-mail"],
                 ] as const
               ).map(([value, label]) => (
-                <label key={value} className="flex min-h-11 cursor-pointer items-center gap-2 border border-charbon/20 px-4 text-sm font-semibold has-[:checked]:border-charbon has-[:checked]:bg-charbon has-[:checked]:text-ivoire has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-terracotta">
+                <label key={value} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-ink/15 bg-blanc px-4 text-sm font-medium has-[:checked]:border-forest has-[:checked]:bg-forest has-[:checked]:text-paper has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-forest">
                   <input type="radio" value={value} className="sr-only" {...register("preferredContact")} />
                   {label}
                 </label>
@@ -411,7 +411,7 @@ export function DevisForm({ defaultPole, defaultService }: { defaultPole?: strin
             <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
               <input
                 type="checkbox"
-                className="mt-1 size-4 shrink-0 accent-terracotta"
+                className="mt-1 size-4 shrink-0 accent-forest"
                 aria-invalid={!!errors.consent}
                 aria-describedby="consent-error"
                 {...register("consent")}
@@ -422,7 +422,7 @@ export function DevisForm({ defaultPole, defaultService }: { defaultPole?: strin
                 <Link href="/confidentialite" className="underline underline-offset-4" target="_blank">
                   politique de confidentialité
                 </Link>
-                . <span className="text-terracotta">*</span>
+                . <span className="text-forest">*</span>
               </span>
             </label>
             <FieldError id="consent-error" message={errors.consent?.message} />
@@ -431,13 +431,13 @@ export function DevisForm({ defaultPole, defaultService }: { defaultPole?: strin
       </div>
 
       {serverError ? (
-        <p role="alert" className="mt-10 flex gap-2 border-l-2 border-terracotta-deep bg-terracotta/10 px-4 py-3 text-sm font-medium text-terracotta-deep">
+        <p role="alert" className="mt-10 flex gap-2 border-l-2 border-forest-deep bg-forest/10 px-4 py-3 text-sm font-medium text-forest-deep">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {serverError}
         </p>
       ) : null}
 
-      <div className="mt-12 flex flex-col-reverse gap-3 border-t border-charbon/15 pt-8 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-12 flex flex-col-reverse gap-3 border-t border-ink/15 pt-8 sm:flex-row sm:items-center sm:justify-between">
         {step > 0 ? (
           <Button type="button" variant="ghost" onClick={() => goTo(step - 1)} disabled={pending}>
             ← Étape précédente

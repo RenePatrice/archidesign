@@ -17,7 +17,7 @@ export default function ConfidentialitePage() {
         intro="Nous collectons uniquement les données nécessaires pour répondre à vos demandes."
         crumbs={[{ href: "/confidentialite", label: "Confidentialité" }]}
       />
-      <section className="bg-ivoire pb-24 md:pb-32">
+      <section className="bg-paper pb-24 md:pb-32">
         <div className="container-archi">
           <div className="prose-archi">
             <h2>Responsable du traitement</h2>

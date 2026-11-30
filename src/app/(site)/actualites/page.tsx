@@ -20,10 +20,10 @@ export default async function ActualitesPage() {
         title="Le journal"
         intro="Conseils d’architecture, tendances design, peinture, innovations BTP et actualités de l’entreprise."
         crumbs={[{ href: "/actualites", label: "Actualités" }]}
-        illustration="print"
-        caption="PL. — Le journal"
+        photo="calligraphy"
+        caption="Conseils et nouvelles"
       />
-      <section aria-label="Articles" className="bg-ivoire pb-24 md:pb-32">
+      <section aria-label="Articles" className="bg-paper pb-24 md:pb-32">
         <div className="container-archi">
           {first ? (
             <div className="grid-editorial mb-16">
@@ -32,7 +32,7 @@ export default async function ActualitesPage() {
               </div>
             </div>
           ) : (
-            <p className="text-charbon-soft">Aucun article pour le moment.</p>
+            <p className="text-ink-soft">Aucun article pour le moment.</p>
           )}
           <ul className="grid gap-x-8 gap-y-12 md:grid-cols-3">
             {rest.map((post) => (

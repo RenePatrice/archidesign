@@ -24,11 +24,11 @@ export default async function RealisationsPage() {
         illustration="axonometric"
         caption="PL. — Axonométrie"
       />
-      <section aria-label="Liste des réalisations" className="bg-ivoire pb-24 md:pb-32">
+      <section aria-label="Liste des réalisations" className="bg-paper pb-24 md:pb-32">
         <div className="container-archi">
           {hasDemo ? (
-            <p className="mb-10 max-w-3xl border-l-2 border-terracotta bg-ivoire-deep px-5 py-4 text-sm leading-relaxed text-charbon-soft">
-              <strong className="text-charbon">Portfolio en cours de constitution.</strong> Les fiches marquées « Exemple » illustrent la
+            <p className="mb-10 max-w-3xl border-l-2 border-forest bg-linen px-5 py-4 text-sm leading-relaxed text-ink-soft">
+              <strong className="text-ink">Portfolio en cours de constitution.</strong> Les fiches marquées « Exemple » illustrent la
               présentation d’une étude de cas ; elles seront remplacées par les réalisations d’ARCHI-DESIGN GUINÉE.
             </p>
           ) : null}

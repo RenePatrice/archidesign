@@ -24,9 +24,9 @@ export default function FormationsPage() {
         title="Apprendre nos métiers."
         intro="Architecture et outils numériques, peinture, arts graphiques et entrepreneuriat : des parcours ancrés dans la pratique professionnelle. Le calendrier des sessions sera publié prochainement ; préinscrivez-vous pour être informé en priorité."
         crumbs={[{ href: "/formations", label: "Formations" }]}
-        illustration="learning"
-        caption="PL. 04 — Parcours"
-        tone="olive"
+        photo="pole-formation"
+        caption="Apprendre par la pratique"
+        tone="forest"
         strip={trainings.map((t) => ({ label: t.title, href: `#${t.slug}` }))}
         stripLabel="Parcours de formation"
       />
@@ -38,36 +38,36 @@ export default function FormationsPage() {
         <ol className="space-y-6">
           {trainings.map((t, i) => (
             <li key={t.slug} id={t.slug} className="scroll-mt-28">
-              <article className="grid-editorial gap-y-8 bg-ivoire-deep p-6 md:p-12">
+              <article className="grid-editorial gap-y-8 bg-linen p-6 md:p-12">
                 <div className="col-span-4 md:col-span-5">
-                  <span className="font-display text-5xl text-terracotta">{pad2(i + 1)}</span>
+                  <span className="font-display text-5xl text-forest">{pad2(i + 1)}</span>
                   <h3 className="mt-4 text-title">{t.title}</h3>
-                  <p className="mt-4 leading-relaxed text-charbon-soft">{t.summary}</p>
+                  <p className="mt-4 leading-relaxed text-ink-soft">{t.summary}</p>
                   <p className="mt-6 text-sm">
-                    <span className="eyebrow block text-encre">Public</span>
+                    <span className="eyebrow block text-ink-soft">Public</span>
                     <span className="mt-2 block leading-relaxed">{t.audience}</span>
                   </p>
                 </div>
                 <div className="col-span-4 md:col-span-6 md:col-start-7">
-                  <p className="eyebrow text-encre">Programme</p>
+                  <p className="eyebrow text-ink-soft">Programme</p>
                   <ul className="mt-4 flex flex-wrap gap-2">
                     {t.modules.map((m) => (
-                      <li key={m} className="bg-ivoire px-3 py-2 text-sm font-semibold">
+                      <li key={m} className="bg-paper px-3 py-2 text-sm font-semibold">
                         {m}
                       </li>
                     ))}
                   </ul>
-                  <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-charbon/15 pt-5 text-sm">
+                  <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-ink/15 pt-5 text-sm">
                     <div>
-                      <dt className="eyebrow text-encre">Durée</dt>
+                      <dt className="eyebrow text-ink-soft">Durée</dt>
                       <dd className="mt-2 font-semibold">{t.duration ?? TBC}</dd>
                     </div>
                     <div>
-                      <dt className="eyebrow text-encre">Tarif</dt>
+                      <dt className="eyebrow text-ink-soft">Tarif</dt>
                       <dd className="mt-2 font-semibold">{t.price ?? TBC}</dd>
                     </div>
                     <div>
-                      <dt className="eyebrow text-encre">Admission</dt>
+                      <dt className="eyebrow text-ink-soft">Admission</dt>
                       <dd className="mt-2 font-semibold">{t.admission ?? TBC}</dd>
                     </div>
                   </dl>

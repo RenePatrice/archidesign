@@ -26,32 +26,32 @@ export default function ContactPage() {
         title="Parlons de votre projet."
         intro="Une question, un besoin, un projet ? Écrivez-nous, ou passez directement par la demande de devis pour un traitement plus rapide."
         crumbs={[{ href: "/contact", label: "Contact" }]}
-        illustration="plan"
-        caption="PL. — Plan"
+        photo="courtyard"
+        caption="Parlons de votre projet"
       >
         <LinkButton href="/devis" size="lg">
           Demander un devis
         </LinkButton>
       </PageHero>
 
-      <section aria-label="Coordonnées et formulaire" className="bg-ivoire pb-24 md:pb-32">
+      <section aria-label="Coordonnées et formulaire" className="bg-paper pb-24 md:pb-32">
         <div className="container-archi grid-editorial gap-y-14">
           <address className="col-span-4 not-italic md:col-span-4">
             <Eyebrow>Coordonnées</Eyebrow>
             <ul className="mt-8 space-y-6">
               <li className="flex gap-4">
-                <MapPin aria-hidden className="mt-1 size-5 shrink-0 text-terracotta" />
+                <MapPin aria-hidden className="mt-1 size-5 shrink-0 text-forest" />
                 <span>
-                  <span className="block text-xs font-bold uppercase tracking-[0.16em] text-encre">Adresse</span>
+                  <span className="block text-xs font-bold uppercase tracking-[0.16em] text-ink-soft">Adresse</span>
                   <span className="mt-1 block text-lg">{contact.address}</span>
                 </span>
               </li>
               {contact.phone ? (
                 <li className="flex gap-4">
-                  <Phone aria-hidden className="mt-1 size-5 shrink-0 text-terracotta" />
+                  <Phone aria-hidden className="mt-1 size-5 shrink-0 text-forest" />
                   <span>
-                    <span className="block text-xs font-bold uppercase tracking-[0.16em] text-encre">Téléphone</span>
-                    <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="mt-1 block text-lg hover:text-terracotta">
+                    <span className="block text-xs font-bold uppercase tracking-[0.16em] text-ink-soft">Téléphone</span>
+                    <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="mt-1 block text-lg hover:text-forest">
                       {contact.phone}
                     </a>
                   </span>
@@ -59,10 +59,10 @@ export default function ContactPage() {
               ) : null}
               {contact.email ? (
                 <li className="flex gap-4">
-                  <Mail aria-hidden className="mt-1 size-5 shrink-0 text-terracotta" />
+                  <Mail aria-hidden className="mt-1 size-5 shrink-0 text-forest" />
                   <span>
-                    <span className="block text-xs font-bold uppercase tracking-[0.16em] text-encre">E-mail</span>
-                    <a href={`mailto:${contact.email}`} className="mt-1 block break-all text-lg hover:text-terracotta">
+                    <span className="block text-xs font-bold uppercase tracking-[0.16em] text-ink-soft">E-mail</span>
+                    <a href={`mailto:${contact.email}`} className="mt-1 block break-all text-lg hover:text-forest">
                       {contact.email}
                     </a>
                   </span>
@@ -70,10 +70,10 @@ export default function ContactPage() {
               ) : null}
               {wa ? (
                 <li className="flex gap-4">
-                  <MessageCircle aria-hidden className="mt-1 size-5 shrink-0 text-terracotta" />
+                  <MessageCircle aria-hidden className="mt-1 size-5 shrink-0 text-forest" />
                   <span>
-                    <span className="block text-xs font-bold uppercase tracking-[0.16em] text-encre">WhatsApp</span>
-                    <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-1 block text-lg hover:text-terracotta">
+                    <span className="block text-xs font-bold uppercase tracking-[0.16em] text-ink-soft">WhatsApp</span>
+                    <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-1 block text-lg hover:text-forest">
                       Écrire sur WhatsApp
                     </a>
                   </span>
@@ -81,9 +81,9 @@ export default function ContactPage() {
               ) : null}
               {contact.hours?.length ? (
                 <li className="flex gap-4">
-                  <Clock aria-hidden className="mt-1 size-5 shrink-0 text-terracotta" />
+                  <Clock aria-hidden className="mt-1 size-5 shrink-0 text-forest" />
                   <span>
-                    <span className="block text-xs font-bold uppercase tracking-[0.16em] text-encre">Horaires</span>
+                    <span className="block text-xs font-bold uppercase tracking-[0.16em] text-ink-soft">Horaires</span>
                     <dl className="mt-1 space-y-1">
                       {contact.hours.map((h) => (
                         <div key={h.days} className="flex gap-3">
@@ -97,22 +97,22 @@ export default function ContactPage() {
               ) : null}
             </ul>
             <div className="mt-12 space-y-4">
-              <div className="bg-ivoire-deep p-6">
-                <p className="eyebrow text-terracotta">Un projet précis ?</p>
-                <p className="mt-3 text-sm leading-relaxed text-charbon-soft">
+              <div className="bg-linen p-6">
+                <p className="eyebrow text-forest">Un projet précis ?</p>
+                <p className="mt-3 text-sm leading-relaxed text-ink-soft">
                   La demande de devis guidée transmet directement votre besoin, vos plans et vos photos à l’équipe concernée, avec un
                   numéro de suivi.
                 </p>
-                <Link href="/devis" className="mt-4 inline-flex items-center gap-2 border-b border-current pb-1 text-sm font-semibold hover:text-terracotta">
+                <Link href="/devis" className="mt-4 inline-flex items-center gap-2 border-b border-current pb-1 text-sm font-semibold hover:text-forest">
                   Demander un devis <ArrowUpRight aria-hidden className="size-4" />
                 </Link>
               </div>
-              <div className="border border-charbon/15 p-6">
-                <p className="eyebrow text-encre">Déjà une demande ?</p>
-                <p className="mt-3 text-sm leading-relaxed text-charbon-soft">
+              <div className="border border-ink/15 p-6">
+                <p className="eyebrow text-ink-soft">Déjà une demande ?</p>
+                <p className="mt-3 text-sm leading-relaxed text-ink-soft">
                   Consultez son avancement avec votre numéro <span className="whitespace-nowrap">AD-AAAA-XXXXXX</span>.
                 </p>
-                <Link href="/devis/suivi" className="mt-4 inline-flex items-center gap-2 border-b border-current pb-1 text-sm font-semibold hover:text-terracotta">
+                <Link href="/devis/suivi" className="mt-4 inline-flex items-center gap-2 border-b border-current pb-1 text-sm font-semibold hover:text-forest">
                   Suivre ma demande <ArrowUpRight aria-hidden className="size-4" />
                 </Link>
               </div>
@@ -123,7 +123,7 @@ export default function ContactPage() {
                 <ul className="mt-4 flex flex-wrap gap-3">
                   {site.socials.map((s) => (
                     <li key={s.href}>
-                      <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center border border-charbon/20 px-4 text-sm font-semibold hover:border-charbon">
+                      <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center border border-ink/20 px-4 text-sm font-semibold hover:border-ink">
                         {s.label}
                       </a>
                     </li>
@@ -133,7 +133,7 @@ export default function ContactPage() {
             ) : null}
           </address>
 
-          <div className="col-span-4 bg-blanc p-6 md:col-span-7 md:col-start-6 md:p-12">
+          <div className="card-soft col-span-4 p-6 md:col-span-7 md:col-start-6 md:p-12">
             <h2 className="text-3xl">Nous écrire</h2>
             <div className="mt-10">
               <ContactForm />

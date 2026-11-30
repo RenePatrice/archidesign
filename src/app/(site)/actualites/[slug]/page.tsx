@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function NewsPostPage({ params }: Props) {
   return (
-    <Suspense fallback={<div className="min-h-[70vh] bg-ivoire" />}>
+    <Suspense fallback={<div className="min-h-[70vh] bg-paper" />}>
       <PostContent params={params} />
     </Suspense>
   );
@@ -62,7 +62,7 @@ async function PostContent({ params }: Pick<Props, "params">) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <article className="bg-ivoire pb-20 pt-10 md:pb-28 md:pt-14">
+      <article className="bg-paper pb-20 pt-10 md:pb-28 md:pt-14">
         <div className="container-archi">
           <Breadcrumbs
             items={[
@@ -71,22 +71,22 @@ async function PostContent({ params }: Pick<Props, "params">) {
             ]}
           />
           <header className="mx-auto mt-14 max-w-3xl md:mt-20">
-            <p className="flex items-center gap-3 text-sm text-encre">
-              <span className="eyebrow text-terracotta">{newsCategoryLabel(post.category)}</span>
+            <p className="flex items-center gap-3 text-sm text-ink-soft">
+              <span className="eyebrow text-forest">{newsCategoryLabel(post.category)}</span>
               <span aria-hidden>·</span>
               <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
               <span aria-hidden>·</span>
               <span>{readingTime(post.body)} min de lecture</span>
             </p>
             <h1 className="mt-6 text-title">{post.title}</h1>
-            <p className="mt-6 text-xl leading-relaxed text-charbon-soft">{post.excerpt}</p>
+            <p className="mt-6 text-xl leading-relaxed text-ink-soft">{post.excerpt}</p>
           </header>
           {post.coverUrl ? (
-            <div className="relative mx-auto mt-12 aspect-[16/9] max-w-5xl overflow-hidden bg-sable">
+            <div className="relative mx-auto mt-12 aspect-[16/9] max-w-5xl overflow-hidden bg-sand">
               <Image src={post.coverUrl} alt="" fill sizes="(min-width: 1024px) 64rem, 100vw" className="object-cover" priority />
             </div>
           ) : (
-            <div aria-hidden className="mx-auto mt-12 h-px max-w-3xl bg-charbon/15" />
+            <div aria-hidden className="mx-auto mt-12 h-px max-w-3xl bg-ink/15" />
           )}
           <RichText text={post.body} className="prose-archi mx-auto mt-12 text-[1.075rem]" />
         </div>

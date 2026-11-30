@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getPole, poles, valueChain } from "@/content/poles";
+import { poleImage } from "@/content/imagery";
 import { getProjects } from "@/lib/data/public";
 import { PageHero } from "@/components/site/page-hero";
 import { CtaBand } from "@/components/site/cta-band";
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/expertises/[pole]
 
 export default function PolePage({ params }: PageProps<"/expertises/[pole]">) {
   return (
-    <Suspense fallback={<div className="min-h-[60vh] bg-ivoire" />}>
+    <Suspense fallback={<div className="min-h-[60vh] bg-paper" />}>
       <PoleContent params={params} />
     </Suspense>
   );
@@ -53,13 +54,13 @@ async function PoleContent({ params }: Pick<PageProps<"/expertises/[pole]">, "pa
           { href: "/expertises", label: "Nos expertises" },
           { href: `/expertises/${pole.slug}`, label: pole.shortTitle },
         ]}
-        illustration={pole.illustration}
-        caption={`PL. ${pole.number} — ${pole.shortTitle}`}
+        photo={poleImage[pole.slug]}
+        caption={`Pôle ${pole.number} · ${pole.shortTitle}`}
         tone={pole.tone}
         strip={pole.services.map((s) => ({ label: s.title, href: `/expertises/${pole.slug}/${s.slug}` }))}
         stripLabel={`Prestations — ${pole.shortTitle}`}
       >
-        <LinkButton href={`/devis?pole=${pole.slug}`} size="lg" variant={pole.tone === "terracotta" ? "dark" : "primary"}>
+        <LinkButton href={`/devis?pole=${pole.slug}`} size="lg" variant="accent">
           Demander un devis
         </LinkButton>
       </PageHero>
@@ -71,10 +72,10 @@ async function PoleContent({ params }: Pick<PageProps<"/expertises/[pole]">, "pa
             id="chaine-title"
             title="Un interlocuteur capable de coordonner plusieurs besoins complémentaires."
           />
-          <ol className="flex flex-col gap-px bg-charbon/10 md:flex-row">
+          <ol className="flex flex-col gap-px bg-ink/10 md:flex-row">
             {valueChain.map((step, i) => (
-              <li key={step} className="flex flex-1 flex-col justify-between gap-6 bg-ivoire-deep p-5 md:min-h-48">
-                <span className="font-display text-3xl text-terracotta">{pad2(i + 1)}</span>
+              <li key={step} className="flex flex-1 flex-col justify-between gap-6 bg-linen p-5 md:min-h-48">
+                <span className="font-display text-3xl text-forest">{pad2(i + 1)}</span>
                 <span className="text-sm font-semibold leading-snug">{step}</span>
               </li>
             ))}
@@ -106,10 +107,10 @@ async function PoleContent({ params }: Pick<PageProps<"/expertises/[pole]">, "pa
               {pole.tagline}
             </h2>
           </div>
-          <ul className="col-span-4 grid self-end border-t border-charbon/15 sm:grid-cols-2 sm:gap-x-8 md:col-span-6 md:col-start-7">
+          <ul className="col-span-4 grid self-end border-t border-ink/15 sm:grid-cols-2 sm:gap-x-8 md:col-span-6 md:col-start-7">
             {pole.features.map((f) => (
-              <li key={f} className="flex items-center gap-3 border-b border-charbon/15 py-4 text-sm font-semibold">
-                <span aria-hidden className="size-1.5 shrink-0 bg-terracotta" />
+              <li key={f} className="flex items-center gap-3 border-b border-ink/15 py-4 text-sm font-semibold">
+                <span aria-hidden className="size-1.5 shrink-0 bg-forest" />
                 {f}
               </li>
             ))}

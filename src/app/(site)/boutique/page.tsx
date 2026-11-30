@@ -28,9 +28,9 @@ export default function BoutiquePage() {
         title="Peintures, matériels et fournitures."
         intro="Des produits sélectionnés par des professionnels qui les utilisent sur leurs propres chantiers et ateliers. La commande en ligne arrive bientôt : en attendant, demandez un devis, nous vous répondons avec les disponibilités."
         crumbs={[{ href: "/boutique", label: "Boutique" }]}
-        illustration="products"
-        caption="PL. 03 — Commerce général"
-        tone="sable"
+        photo="pole-commerce"
+        caption="Peintures, matériels et fournitures"
+        tone="linen"
         strip={shopCategories.map((c) => ({ label: c.title, href: `#${c.slug}` }))}
         stripLabel="Catégories"
       >
@@ -48,15 +48,15 @@ export default function BoutiquePage() {
         />
         <ul className="grid gap-8 md:grid-cols-3">
           {shopCategories.map((c) => (
-            <li key={c.slug} id={c.slug} className="flex scroll-mt-28 flex-col bg-ivoire-deep">
+            <li key={c.slug} id={c.slug} className="flex scroll-mt-28 flex-col bg-linen">
               <div className="blueprint flex aspect-[4/3] items-center justify-center">
-                <Illustration name={visuals[c.slug] ?? "products"} className="w-3/4 text-charbon/60" />
+                <Illustration name={visuals[c.slug] ?? "products"} className="w-3/4 text-ink/60" />
               </div>
               <div className="flex flex-1 flex-col p-6 md:p-8">
                 <h2 className="text-3xl">{c.title}</h2>
                 <ul className="mt-5 flex flex-wrap gap-2">
                   {c.items.map((item) => (
-                    <li key={item} className="border border-charbon/20 px-3 py-1.5 text-xs font-semibold">
+                    <li key={item} className="border border-ink/20 px-3 py-1.5 text-xs font-semibold">
                       {item}
                     </li>
                   ))}

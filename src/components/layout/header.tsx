@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { nav, site } from "@/content/site";
 import { poles } from "@/content/poles";
 import { cn } from "@/lib/utils";
@@ -27,7 +27,7 @@ export function Header() {
   }
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -41,26 +41,30 @@ export function Header() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // over the home photo the header is transparent with light text
+  const overPhoto = pathname === "/" && !scrolled && !open;
+
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 transition-[background-color,box-shadow,border-color] duration-500",
-        scrolled || open ? "border-b border-charbon/10 bg-ivoire/95 backdrop-blur-md" : "border-b border-transparent bg-ivoire",
+        "sticky top-0 z-50 transition-[background-color,box-shadow,color] duration-500",
+        overPhoto ? "bg-transparent text-paper" : "glass-light text-ink shadow-[0_1px_0_rgb(27_36_32/0.06)]",
+        open && "bg-forest-deep text-paper",
       )}
     >
       <a
         href="#contenu"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:bg-charbon focus:px-4 focus:py-2 focus:text-ivoire"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
       >
         Aller au contenu
       </a>
       <div className="container-archi flex h-20 items-center justify-between gap-6">
         <Link href="/" aria-label={`${site.name} — accueil`} className="relative z-[55]">
-          <Logo tone={open ? "light" : "dark"} />
+          <Logo tone={overPhoto || open ? "light" : "dark"} />
         </Link>
 
         <nav aria-label="Navigation principale" className="hidden xl:block">
-          <ul className="flex items-center gap-7">
+          <ul className="flex items-center gap-1">
             {nav.slice(1).map((item) => {
               const active = isActive(pathname, item.href);
               return (
@@ -69,9 +73,9 @@ export function Header() {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative py-2 text-[0.85rem] font-semibold tracking-wide transition-colors hover:text-terracotta",
-                      "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-terracotta after:transition-transform after:duration-500",
-                      active ? "text-charbon after:scale-x-100" : "text-charbon/75 after:scale-x-0",
+                      "rounded-full px-4 py-2 text-[0.88rem] font-medium transition-colors",
+                      overPhoto ? "hover:bg-paper/15" : "hover:bg-ink/5",
+                      active && (overPhoto ? "bg-paper/15" : "bg-forest/10 text-forest"),
                     )}
                   >
                     {item.label}
@@ -82,8 +86,8 @@ export function Header() {
           </ul>
         </nav>
 
-        <div className="relative z-[55] flex items-center gap-3">
-          <Link href="/devis" className={buttonClass("primary", "sm", open ? "hidden" : "px-3 sm:px-4")}>
+        <div className="relative z-[55] flex items-center gap-2">
+          <Link href="/devis" className={buttonClass("accent", "sm", open ? "hidden" : "px-4 sm:px-5")}>
             <span className="sm:hidden">Devis</span>
             <span className="hidden sm:inline">Demander un devis</span>
           </Link>
@@ -93,48 +97,41 @@ export function Header() {
             aria-expanded={open}
             aria-controls="menu-mobile"
             aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
-            className={cn(
-              "inline-flex size-12 items-center justify-center xl:hidden",
-              open ? "text-ivoire" : "text-charbon",
-            )}
+            className={cn("inline-flex size-11 items-center justify-center rounded-full xl:hidden", overPhoto || open ? "hover:bg-paper/15" : "hover:bg-ink/5")}
           >
             {open ? <X className="size-6" /> : <Menu className="size-6" />}
           </button>
         </div>
       </div>
 
-      {/* mobile / tablet overlay */}
-      <div
-        id="menu-mobile"
-        hidden={!open}
-        className="blueprint-dark fixed inset-0 z-50 overflow-y-auto bg-charbon pt-24 text-ivoire xl:hidden"
-      >
+      {/* mobile / tablet menu */}
+      <div id="menu-mobile" hidden={!open} className="fixed inset-0 z-50 overflow-y-auto bg-forest-deep pt-24 text-paper xl:hidden">
         <nav aria-label="Navigation mobile" className="container-archi pb-16">
-          <ul className="border-t border-ivoire/15">
-            {nav.map((item, i) => (
-              <li key={item.href} className="border-b border-ivoire/15">
+          <ul>
+            {nav.map((item) => (
+              <li key={item.href} className="border-b border-paper/10">
                 <Link
                   href={item.href}
                   aria-current={isActive(pathname, item.href) ? "page" : undefined}
-                  className="flex items-baseline gap-4 py-4 font-display text-3xl transition-colors hover:text-terracotta-light aria-[current=page]:text-terracotta-light"
+                  className="flex items-center justify-between py-4 font-display text-4xl transition-colors hover:text-sun aria-[current=page]:text-sun"
                 >
-                  <span className="font-sans text-xs font-bold tracking-[0.2em] text-ivoire/40">{String(i + 1).padStart(2, "0")}</span>
                   {item.label}
+                  <ArrowUpRight aria-hidden className="size-5 opacity-40" />
                 </Link>
               </li>
             ))}
           </ul>
-          <p className="eyebrow mt-10 text-ivoire/50">Nos pôles</p>
-          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+          <p className="eyebrow mt-10 text-paper/50">Nos pôles</p>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {poles.map((p) => (
               <li key={p.slug}>
-                <Link href={`/expertises/${p.slug}`} className="text-sm text-ivoire/80 hover:text-terracotta-light">
-                  {p.number} — {p.title}
+                <Link href={`/expertises/${p.slug}`} className="text-[0.95rem] text-paper/80 hover:text-sun">
+                  {p.number} · {p.title}
                 </Link>
               </li>
             ))}
           </ul>
-          <Link href="/devis" className={buttonClass("primary", "lg", "mt-10 w-full")}>
+          <Link href="/devis" className={buttonClass("accent", "lg", "mt-10 w-full")}>
             Demander un devis
           </Link>
         </nav>

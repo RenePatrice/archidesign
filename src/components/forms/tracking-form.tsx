@@ -57,24 +57,24 @@ export function TrackingForm() {
 
       <div aria-live="polite" className="mt-12">
         {error ? (
-          <p role="alert" className="flex gap-2 border-l-2 border-terracotta-deep bg-terracotta/10 px-4 py-3 text-sm font-medium text-terracotta-deep">
+          <p role="alert" className="flex gap-2 border-l-2 border-forest-deep bg-forest/10 px-4 py-3 text-sm font-medium text-forest-deep">
             <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
             {error}
           </p>
         ) : null}
         {result ? (
-          <div className="bg-ivoire-deep p-6 md:p-10">
-            <p className="eyebrow text-encre">Demande {result.trackingNumber}</p>
+          <div className="bg-linen p-6 md:p-10">
+            <p className="eyebrow text-ink-soft">Demande {result.trackingNumber}</p>
             <p className="mt-3 font-display text-4xl">{result.statusLabel}</p>
-            <p className="mt-2 text-sm text-charbon-soft">
+            <p className="mt-2 text-sm text-ink-soft">
               {result.pole} · reçue le {formatDate(result.createdAt)} · mise à jour le {formatDate(result.updatedAt)}
             </p>
             {currentIndex >= 0 ? (
               <ol className="mt-10 grid gap-3 sm:grid-cols-4">
                 {flow.map((s, i) => (
                   <li key={s}>
-                    <span className={cn("block h-1", i <= currentIndex ? "bg-terracotta" : "bg-charbon/15")} />
-                    <span className={cn("mt-3 block text-xs font-bold uppercase tracking-[0.12em]", i <= currentIndex ? "text-charbon" : "text-encre/60")}>
+                    <span className={cn("block h-1", i <= currentIndex ? "bg-forest" : "bg-ink/15")} />
+                    <span className={cn("mt-3 block text-xs font-bold uppercase tracking-[0.12em]", i <= currentIndex ? "text-ink" : "text-ink-soft/60")}>
                       {quoteStatuses.find((q) => q.value === s)?.label}
                     </span>
                   </li>

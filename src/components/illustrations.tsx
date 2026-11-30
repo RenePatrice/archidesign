@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 type Props = SVGProps<SVGSVGElement> & { name: IllustrationKey; animate?: boolean; title?: string };
 
 const A = ({ children }: { children: ReactNode }) => (
-  <g className="text-terracotta" stroke="currentColor">
+  <g className="text-forest" stroke="currentColor">
     {children}
   </g>
 );
@@ -147,7 +147,7 @@ const drawings: Record<IllustrationKey, ReactNode> = {
     <>
       <rect x="60" y="70" width="180" height="200" />
       <rect x="80" y="50" width="180" height="200" />
-      <rect x="100" y="30" width="180" height="200" fill="var(--paper, var(--color-ivoire))" />
+      <rect x="100" y="30" width="180" height="200" fill="var(--paper, var(--color-paper))" />
       <line x1="120" y1="60" x2="250" y2="60" strokeWidth="3" />
       <line x1="120" y1="80" x2="220" y2="80" />
       <rect x="120" y="100" width="140" height="80" />
@@ -210,7 +210,7 @@ const drawings: Record<IllustrationKey, ReactNode> = {
       <line x1="120" y1="280" x2="180" y2="40" />
       <line x1="280" y1="280" x2="220" y2="40" />
       <line x1="200" y1="40" x2="200" y2="280" />
-      <rect x="110" y="60" width="180" height="150" fill="var(--paper, var(--color-ivoire))" />
+      <rect x="110" y="60" width="180" height="150" fill="var(--paper, var(--color-paper))" />
       <path d="M200 90 C175 90 170 120 175 140 C180 160 220 160 225 140 C230 120 225 90 200 90 Z" />
       <path d="M160 200 C165 170 235 170 240 200" />
       <A>

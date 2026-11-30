@@ -9,11 +9,11 @@ export const metadata: Metadata = {
 
 /** TODO_CONFIRM — RCCM, NIF, capital, siège, directeur de publication et hébergeur à compléter. */
 export default function MentionsLegalesPage() {
-  const TBC = <em className="text-terracotta-deep">à compléter</em>;
+  const TBC = <em className="text-forest-deep">à compléter</em>;
   return (
     <>
       <PageHero eyebrow="Informations légales" title="Mentions légales" crumbs={[{ href: "/mentions-legales", label: "Mentions légales" }]} />
-      <section className="bg-ivoire pb-24 md:pb-32">
+      <section className="bg-paper pb-24 md:pb-32">
         <div className="container-archi">
           <div className="prose-archi">
             <h2>Éditeur du site</h2>

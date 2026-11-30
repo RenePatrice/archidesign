@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function ProjectPage({ params }: Props) {
   return (
-    <Suspense fallback={<div className="min-h-[70vh] bg-ivoire" />}>
+    <Suspense fallback={<div className="min-h-[70vh] bg-paper" />}>
       <ProjectContent params={params} />
     </Suspense>
   );
@@ -56,7 +56,7 @@ async function ProjectContent({ params }: Pick<Props, "params">) {
   return (
     <>
       <article>
-        <header className="blueprint bg-ivoire pb-12 pt-10 md:pt-14">
+        <header className="blueprint bg-paper pb-12 pt-10 md:pt-14">
           <div className="container-archi">
             <Breadcrumbs
               items={[
@@ -67,17 +67,17 @@ async function ProjectContent({ params }: Pick<Props, "params">) {
             <div className="grid-editorial mt-12 items-end gap-y-8 md:mt-16">
               <div className="col-span-4 md:col-span-8">
                 <div className="flex items-center gap-3">
-                  <Eyebrow className="text-terracotta">{categoryLabel(project.category)}</Eyebrow>
+                  <Eyebrow className="text-forest">{categoryLabel(project.category)}</Eyebrow>
                   {project.demo ? <DemoBadge /> : null}
                 </div>
                 <h1 className="mt-6 text-display">{project.title}</h1>
-                <p className="mt-6 max-w-2xl text-lg leading-relaxed text-charbon-soft">{project.summary}</p>
+                <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft">{project.summary}</p>
               </div>
               {facts.length ? (
-                <dl className="col-span-4 grid grid-cols-3 gap-4 border-t border-charbon/15 pt-5 md:col-span-4">
+                <dl className="col-span-4 grid grid-cols-3 gap-4 border-t border-ink/15 pt-5 md:col-span-4">
                   {facts.map((f) => (
                     <div key={f.label}>
-                      <dt className="eyebrow text-encre">{f.label}</dt>
+                      <dt className="eyebrow text-ink-soft">{f.label}</dt>
                       <dd className="mt-2 text-sm font-semibold">{f.value}</dd>
                     </div>
                   ))}
@@ -87,7 +87,7 @@ async function ProjectContent({ params }: Pick<Props, "params">) {
           </div>
         </header>
 
-        <div className="bg-ivoire">
+        <div className="bg-paper">
           <div className="container-archi">
             <ProjectVisual project={project} className="aspect-[16/9] w-full" sizes="100vw" />
           </div>
@@ -112,10 +112,10 @@ async function ProjectContent({ params }: Pick<Props, "params">) {
             <SectionHeader index="02" eyebrow="Étapes" id="etapes-title" title="Du besoin au résultat." />
             <ol className="grid gap-8 md:grid-cols-4">
               {project.steps.map((s, i) => (
-                <li key={`${s.title}-${i}`} className="border-t-2 border-charbon pt-4">
-                  <span className="eyebrow text-terracotta">Étape {i + 1}</span>
+                <li key={`${s.title}-${i}`} className="border-t-2 border-ink pt-4">
+                  <span className="eyebrow text-forest">Étape {i + 1}</span>
                   <h3 className="mt-2 text-2xl">{s.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-charbon-soft">{s.text}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-soft">{s.text}</p>
                 </li>
               ))}
             </ol>
@@ -135,7 +135,7 @@ async function ProjectContent({ params }: Pick<Props, "params">) {
             <ul className="grid gap-4 sm:grid-cols-2">
               {project.gallery.map((g, i) => (
                 <li key={g.url} className={i % 3 === 0 ? "sm:col-span-2" : undefined}>
-                  <div className={`relative overflow-hidden bg-sable ${i % 3 === 0 ? "aspect-[16/9]" : "aspect-[4/3]"}`}>
+                  <div className={`relative overflow-hidden bg-sand ${i % 3 === 0 ? "aspect-[16/9]" : "aspect-[4/3]"}`}>
                     <Image src={g.url} alt={g.alt || project.title} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover" />
                   </div>
                 </li>
@@ -148,7 +148,7 @@ async function ProjectContent({ params }: Pick<Props, "params">) {
           <Section tone="dark" labelledBy="resultat-title">
             <div className="grid-editorial gap-y-6">
               <div className="col-span-4 md:col-span-3">
-                <Eyebrow className="text-sable">Résultat</Eyebrow>
+                <Eyebrow className="text-sand">Résultat</Eyebrow>
                 <h2 id="resultat-title" className="sr-only">
                   Résultat
                 </h2>

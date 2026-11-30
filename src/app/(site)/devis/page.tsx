@@ -15,27 +15,29 @@ export const metadata: Metadata = {
 
 export default function DevisPage({ searchParams }: PageProps<"/devis">) {
   return (
-    <section className="blueprint bg-ivoire pb-24 pt-10 md:pb-32 md:pt-14">
+    <section className="blueprint bg-paper pb-24 pt-10 md:pb-32 md:pt-14">
       <div className="container-archi">
         <Breadcrumbs items={[{ href: "/devis", label: "Demander un devis" }]} />
         <div className="grid-editorial mt-12 gap-y-14 md:mt-16">
           <aside className="col-span-4 md:col-span-4">
             <Eyebrow index="AD">Demande de devis</Eyebrow>
             <h1 className="mt-6 text-title">Décrivez votre projet.</h1>
-            <p className="mt-6 leading-relaxed text-charbon-soft">
+            <p className="mt-6 leading-relaxed text-ink-soft">
               Quatre étapes, quelques minutes. Votre demande est enregistrée immédiatement et vous recevez un numéro de suivi.
             </p>
             <ul className="mt-10 hidden space-y-5 text-sm md:block">
               <li className="flex gap-3">
-                <FileText aria-hidden className="size-5 shrink-0 text-terracotta" />
+                <FileText aria-hidden className="size-5 shrink-0 text-forest" />
                 Joignez plans, photos ou fichiers à imprimer.
               </li>
               <li className="flex gap-3">
-                <Clock aria-hidden className="size-5 shrink-0 text-terracotta" />
-                Suivez l’avancement avec votre numéro <span className="whitespace-nowrap">AD-AAAA-XXXXXX</span>.
+                <Clock aria-hidden className="size-5 shrink-0 text-forest" />
+                <span>
+                  Suivez l’avancement avec votre numéro <span className="whitespace-nowrap">AD-AAAA-XXXXXX</span>.
+                </span>
               </li>
               <li className="flex gap-3">
-                <ShieldCheck aria-hidden className="size-5 shrink-0 text-terracotta" />
+                <ShieldCheck aria-hidden className="size-5 shrink-0 text-forest" />
                 Vos données servent uniquement à traiter votre demande.
               </li>
             </ul>
@@ -43,7 +45,7 @@ export default function DevisPage({ searchParams }: PageProps<"/devis">) {
               <TextLink href="/devis/suivi">Suivre une demande existante</TextLink>
             </div>
           </aside>
-          <div className="col-span-4 bg-blanc p-6 shadow-[0_1px_0_rgb(36_37_34/0.08)] md:col-span-8 md:p-12">
+          <div className="card-soft col-span-4 p-6 md:col-span-8 md:p-12">
             <Suspense fallback={<div className="min-h-[32rem]" aria-busy="true" />}>
               <DevisFormWithParams searchParams={searchParams} />
             </Suspense>

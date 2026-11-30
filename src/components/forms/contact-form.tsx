@@ -45,12 +45,12 @@ export function ContactForm() {
 
   if (sent) {
     return (
-      <div role="status" className="bg-ivoire-deep p-8 md:p-10">
-        <span className="flex size-11 items-center justify-center bg-olive text-ivoire">
+      <div role="status" className="bg-linen p-8 md:p-10">
+        <span className="flex size-11 items-center justify-center bg-forest-soft text-paper">
           <Check aria-hidden className="size-5" />
         </span>
         <p className="mt-6 font-display text-3xl">Message envoyé.</p>
-        <p className="mt-3 text-charbon-soft">Merci, notre équipe vous répond dans les meilleurs délais.</p>
+        <p className="mt-3 text-ink-soft">Merci, notre équipe vous répond dans les meilleurs délais.</p>
         <Button type="button" variant="outline" className="mt-8" onClick={() => setSent(false)}>
           Envoyer un autre message
         </Button>
@@ -98,19 +98,19 @@ export function ContactForm() {
       </div>
       <div>
         <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
-          <input type="checkbox" className="mt-1 size-4 shrink-0 accent-terracotta" aria-invalid={!!errors.consent} aria-describedby="c-consent-error" {...register("consent")} />
+          <input type="checkbox" className="mt-1 size-4 shrink-0 accent-forest" aria-invalid={!!errors.consent} aria-describedby="c-consent-error" {...register("consent")} />
           <span>
             J’accepte que mes informations soient utilisées pour répondre à mon message (
             <Link href="/confidentialite" className="underline underline-offset-4">
               confidentialité
             </Link>
-            ). <span className="text-terracotta">*</span>
+            ). <span className="text-forest">*</span>
           </span>
         </label>
         <FieldError id="c-consent-error" message={errors.consent?.message} />
       </div>
       {serverError ? (
-        <p role="alert" className="flex gap-2 border-l-2 border-terracotta-deep bg-terracotta/10 px-4 py-3 text-sm font-medium text-terracotta-deep">
+        <p role="alert" className="flex gap-2 border-l-2 border-forest-deep bg-forest/10 px-4 py-3 text-sm font-medium text-forest-deep">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {serverError}
         </p>

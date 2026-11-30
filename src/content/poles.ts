@@ -62,7 +62,7 @@ export type Pole = {
   features: string[];
   illustration: IllustrationKey;
   /** colour universe of the pôle pages (cahier des charges §6 « univers par pôle ») */
-  tone: "light" | "terracotta" | "sable" | "olive" | "dark";
+  tone: "light" | "linen" | "forest" | "ocean" | "ink";
   services: Service[];
 };
 
@@ -292,7 +292,7 @@ export const poles: Pole[] = [
       "Demande de devis",
     ],
     illustration: "print",
-    tone: "terracotta",
+    tone: "ocean",
     services: [
       {
         slug: "impression-numerique",
@@ -465,7 +465,7 @@ export const poles: Pole[] = [
       "Commande en ligne (bientôt)",
     ],
     illustration: "products",
-    tone: "sable",
+    tone: "linen",
     services: [
       {
         slug: "peinture-decoration",
@@ -568,7 +568,7 @@ export const poles: Pole[] = [
       "Calendrier (à venir)",
     ],
     illustration: "learning",
-    tone: "olive",
+    tone: "forest",
     services: [
       {
         slug: "formation-architecture",
@@ -701,7 +701,7 @@ export const poles: Pole[] = [
       "Demande de devis globale",
     ],
     illustration: "chain",
-    tone: "dark",
+    tone: "ink",
     services: [
       {
         slug: "projet-cle-en-main",

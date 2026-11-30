@@ -1,16 +1,18 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** "01 — Expertises" style label. */
+/** Small label above titles, optionally numbered. */
 export function Eyebrow({ index, children, className }: { index?: string; children: ReactNode; className?: string }) {
   return (
-    <p className={cn("eyebrow flex items-center gap-3", className)}>
-      {index ? <span className="text-terracotta">{index}</span> : null}
-      {index ? <span aria-hidden className="h-px w-8 bg-current opacity-40" /> : null}
+    <p className={cn("eyebrow flex items-center gap-3 text-forest", className)}>
+      {index ? <span className="font-display text-base tracking-normal normal-case opacity-80">{index}</span> : null}
+      {index ? <span aria-hidden className="h-px w-6 bg-current opacity-40" /> : null}
       <span>{children}</span>
     </p>
   );
 }
+
+export type SectionTone = "light" | "white" | "sable" | "dark";
 
 export function Section({
   tone = "light",
@@ -19,26 +21,26 @@ export function Section({
   id,
   labelledBy,
 }: {
-  tone?: "light" | "dark" | "sable" | "white";
+  tone?: SectionTone;
   className?: string;
   children: ReactNode;
   id?: string;
   labelledBy?: string;
 }) {
   const tones = {
-    light: "bg-ivoire text-charbon",
-    white: "bg-blanc text-charbon",
-    sable: "bg-ivoire-deep text-charbon",
-    dark: "bg-charbon text-ivoire",
+    light: "bg-paper text-ink",
+    white: "bg-blanc text-ink",
+    sable: "bg-linen text-ink",
+    dark: "bg-forest-deep text-paper",
   } as const;
   return (
-    <section id={id} aria-labelledby={labelledBy} className={cn(tones[tone], "py-20 md:py-28 lg:py-32", className)}>
+    <section id={id} aria-labelledby={labelledBy} className={cn(tones[tone], "py-24 md:py-32", className)}>
       <div className="container-archi">{children}</div>
     </section>
   );
 }
 
-/** Asymmetric section heading: eyebrow + title on the left, intro on the right. */
+/** Section heading: eyebrow + title on the left, intro and action on the right. */
 export function SectionHeader({
   index,
   eyebrow,
@@ -57,16 +59,16 @@ export function SectionHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("grid-editorial mb-14 items-end gap-y-6 md:mb-20", className)}>
-      <div className="col-span-4 md:col-span-7">
+    <div className={cn("mb-14 grid items-end gap-x-10 gap-y-6 md:mb-20 md:grid-cols-12", className)}>
+      <div className="md:col-span-7">
         <Eyebrow index={index}>{eyebrow}</Eyebrow>
-        <h2 id={id} className="mt-6 text-title">
+        <h2 id={id} className="mt-5 text-title">
           {title}
         </h2>
       </div>
       {intro || action ? (
-        <div className="col-span-4 md:col-span-4 md:col-start-9">
-          {intro ? <p className="text-base leading-relaxed opacity-80">{intro}</p> : null}
+        <div className="md:col-span-5 md:pl-6">
+          {intro ? <p className="text-[1.05rem] leading-relaxed opacity-75">{intro}</p> : null}
           {action ? <div className="mt-6">{action}</div> : null}
         </div>
       ) : null}
@@ -76,13 +78,13 @@ export function SectionHeader({
 
 export function Badge({ children, tone = "sable", className }: { children: ReactNode; tone?: "sable" | "terracotta" | "olive" | "dark"; className?: string }) {
   const tones = {
-    sable: "bg-sable/60 text-charbon",
-    terracotta: "bg-terracotta text-ivoire",
-    olive: "bg-olive text-ivoire",
-    dark: "bg-charbon text-ivoire",
+    sable: "bg-sand text-ink",
+    terracotta: "bg-sun text-ink",
+    olive: "bg-forest text-paper",
+    dark: "bg-ink text-paper",
   } as const;
   return (
-    <span className={cn("inline-flex items-center px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.16em]", tones[tone], className)}>
+    <span className={cn("inline-flex items-center rounded-full px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em]", tones[tone], className)}>
       {children}
     </span>
   );

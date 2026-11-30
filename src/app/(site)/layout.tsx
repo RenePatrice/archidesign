@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import { Fraunces, Inter } from "next/font/google";
 import { site } from "@/content/site";
 import { Header } from "@/components/layout/header";
 import { Footer, WhatsAppFloat } from "@/components/layout/footer";
 import "../globals.css";
 
-const display = Cormorant_Garamond({
-  weight: ["500", "600", "700"],
-  style: ["normal", "italic"],
+const display = Fraunces({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-cormorant",
+  style: ["normal", "italic"],
+  axes: ["opsz", "SOFT"],
+  variable: "--font-fraunces",
   display: "swap",
 });
 

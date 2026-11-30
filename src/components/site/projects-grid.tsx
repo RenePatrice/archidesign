@@ -24,8 +24,8 @@ export function ProjectsGrid({ projects }: { projects: Project[] }) {
               aria-pressed={active}
               onClick={() => setFilter(c.value)}
               className={cn(
-                "min-h-10 border px-4 text-[0.8rem] font-semibold tracking-wide transition-colors",
-                active ? "border-charbon bg-charbon text-ivoire" : "border-charbon/20 text-charbon hover:border-charbon",
+                "min-h-10 rounded-full border px-4 text-[0.85rem] font-medium transition-colors",
+                active ? "border-forest bg-forest text-paper" : "border-ink/15 bg-blanc text-ink hover:border-forest",
               )}
             >
               {c.label}

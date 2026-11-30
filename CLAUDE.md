@@ -5,69 +5,62 @@
 Source spec: `Cahier des charges fonctionnel et technique` (12 pages, French). Site content is in **French**.
 Remote: https://github.com/RenePatrice/archidesign.git (branch `main`).
 
-## Scope agreed with the owner (round 1)
-- **Build fully — Niveau 1 (Lancement):** identity/design system, institutional site, 5 pôles + service sub-pages,
-  réalisations (portfolio + case studies), actualités, contact, smart quote request (devis) with tracking number,
-  back-office (dashboard, devis, messages, content: réalisations / actualités / témoignages), roles & permissions.
-- **Prepare, don't build UI yet — Niveau 2/3:** shop, orders, client space, training enrolment, project tracking,
-  AI assistants, colour configurator, simulator, 3D. DB schema already contains their tables so they can be added
-  without a redesign.
-- **No invented facts.** Real company data (address, phones, WhatsApp, e-mail, hours, socials, key figures,
-  testimonials, team, photos) is unknown → every placeholder is centralised in `src/content/site.ts` and marked
-  `À CONFIRMER`. Never fabricate testimonials or statistics.
+## Scope agreed with the owner
+- **Niveau 1 (built):** identity, institutional site, 5 pôles + service sub-pages, réalisations, actualités, contact,
+  smart devis with tracking number, back-office (dashboard, devis, messages, contents, users & roles, audit).
+- **Niveau 2/3 (prepared, no UI):** shop, orders, client space, trainings/enrolment, project tracking, AI, configurator,
+  3D — their tables already exist in `src/lib/db/migrations.ts`.
+- **No invented facts.** Unknown company data lives in `src/content/site.ts` (`null` = hidden). Never fabricate
+  testimonials, statistics, or present illustrations as completed projects.
 
-## Stack
-Next.js 16 (App Router, `cacheComponents: true`, `proxy.ts` instead of middleware), React 19, TypeScript,
-Tailwind CSS v4 (tokens in `src/app/globals.css` `@theme`), `motion` (Framer Motion) for restrained animation,
-Supabase (Postgres + Auth + Storage) via `@supabase/ssr`, Zod + React Hook Form, lucide-react.
-No ORM: typed supabase-js + **Row Level Security** enforces roles in the database.
-No shadcn CLI: small custom primitives in `src/components/ui` (avoid generic prefab look, per spec §6).
+## Round 3 decisions (owner, 2026-11-30) — override earlier choices
+- **No Supabase / no third-party CMS or auth.** Own backend on PostgreSQL: `src/lib/db` (node-postgres with
+  `DATABASE_URL`; embedded **PGlite** in dev, `.local-data/pg`), own migrations (auto-applied on first use),
+  own auth (`src/lib/auth/{password,session}.ts`: scrypt, SHA-256-hashed session tokens, expiry vs DB `now()`),
+  files stored in PostgreSQL (`files` table) via `src/app/api/{uploads,attachments,media}`.
+- **Back-office = React-Bootstrap + Bootstrap 5 (Sass theme `src/app/admin/admin.scss`) + Highcharts + DataTables**,
+  in its own root layout (`src/app/admin/layout.tsx`) so Bootstrap never reaches the public site.
+  Highcharts needs a commercial licence before launch (owner informed).
+- **Public site redesigned from zero: « Habiter »** — warm, livable, photographic. Palette: paper #FAF7F2, linen
+  #F1EBE1, sand #E7DCCB, clay #C8A27C, forest #1F4A3A (deep #143127), sun #E3A23B (CTAs), ink #1B2420, ocean #2D5F75.
+  Fonts: **Fraunces** (display; Cormorant Garamond was rejected — it misplaces French circumflexes in Chrome) +
+  Inter. Rounded cards, frosted glass, pill buttons. Tailwind v4 tokens in `src/app/globals.css`.
+- **Imagery = AI-generated photoreal illustrations** (Higgsfield, GPT Image 2.6 high 2K, ~2 credits each), listed
+  with prompts in `src/content/imagery.ts`; `available: false` renders a designed placeholder. Every photo shows an
+  « Illustration » tag; the portfolio keeps real or « Exemple » visuals. The owner's Higgsfield balance was 0 credits
+  → images not generated yet (~32–35 credits needed for the 16 images).
+
+## Architecture notes
+- Two root layouts: `src/app/(site)/layout.tsx` (public) and `src/app/admin/layout.tsx` (Bootstrap);
+  `src/app/global-not-found.tsx` (experimental `globalNotFound`) for unmatched URLs.
+- All data access goes through `src/lib/repo` (`sqlRepo`, parameterised SQL). Public reads in `src/lib/data/public.ts`
+  (`'use cache'` + tags) fall back to static content while nothing is published.
+- Authorisation: `src/lib/auth/permissions.ts` checked on the server in every admin page (`requirePermission`),
+  server action (`guard`) and file route. `getStaffSession` calls `await connection()` (the DB driver reads the clock).
+- Admin pages export `instant = false`; DataTables/Highcharts load client-side via `next/dynamic` (`ssr: false`);
+  DataTables cells are React slots (escaped). Admin forms use `submitNoReset` (React 19 form reset).
+- Header is sticky; on `/` it is transparent over the full-screen hero (`-mt-20`).
+- `next.config.ts`: `serverExternalPackages` for pg/PGlite, `sassOptions.loadPaths` → bootstrap/scss (pnpm symlinks).
 
 ## Next 16 rules (read node_modules/next/dist/docs before using an unfamiliar API)
 - Runtime APIs (`cookies`, `headers`, `searchParams`, un-generated `params`) must sit inside `<Suspense>`.
-- Dynamic routes use `generateStaticParams` (must return ≥1 item). `dynamicParams` is unavailable.
-- Public data reads: `'use cache'` + `cacheLife` + `cacheTag`; admin mutations call `updateTag`.
-- Public reads use a cookie-less anon client (`src/lib/supabase/public.ts`); admin uses the SSR client.
+- Dynamic public routes use `generateStaticParams` (≥1 item). Public data: `'use cache'` + `cacheLife` + `cacheTag`;
+  mutations call `updateTag` / `refresh`.
 
-## Design direction — "Contemporary African Architectural Editorial"
-Palette: ivoire #F5F1E8, sable #D8C7AE, charbon #242522, terracotta #A85F42, olive #777B59, blanc.
-Fonts: DM Serif Display (titles), Manrope (text). 12-col editorial grid, asymmetric layouts, generous space,
-alternating light/dark sections. Imagery = original SVG line drawings (plans, axonometrics, façades) until real
-photos are uploaded. Respect `prefers-reduced-motion`.
+## Tooling gotchas (Windows)
+- The Bash tool unescapes `\n` / `\uXXXX` inside heredocs and even Edit/Write turn `\u` escapes into characters:
+  write regex escapes via char codes (see `COMBINING_MARKS` in `src/lib/utils.ts`) and verify with Grep.
+- Git Bash rewrites `/paths` passed to node scripts: use `MSYS_NO_PATHCONV=1`.
+- The dev server sometimes misses CSS/server changes: restart it (and `rm -rf .next/dev`) if output looks stale.
 
-## Roles (DB enum `app_role`)
-super_admin, admin, commercial, formations, boutique, editeur, client — least privilege; see
-`supabase/migrations` and `src/lib/auth/permissions.ts`.
+## Progress (2026-11-30, round 3)
+Done and committed: own backend + Bootstrap back-office; « Habiter » public redesign. `tsc`, `pnpm lint`,
+`pnpm build` clean; CDP e2e (devis + attachment, suivi, contact, login, devis update, messages, audit, publish
+réalisation with uploaded cover, delete) — 17/17 passing.
+Untested: `scripts/create-admin.mjs` against a real PostgreSQL (none available locally).
 
-## Progress (handoff — 2026-11-30, round 1 complete)
-Niveau 1 is built; `pnpm lint`, `tsc` and `pnpm build` are clean (79 routes, public pages prerendered).
-- Content: `src/content/{site,poles,projects,news,trainings,shop,about}.ts`. Public reads in
-  `src/lib/data/public.ts` (`'use cache'` + tags `projects|news|testimonials`) fall back to static content
-  while the DB has no published rows. Demo projects: `demo: true`, "Exemple" badge, noindex, not in sitemap.
-- Public site: `src/app/(site)/…` (route group with header/footer). Dynamic pages read `params` inside
-  `<Suspense>` (Partial Prefetching pattern). Utility classes `blueprint` / `blueprint-dark` (not `bg-*`, so
-  tailwind-merge keeps them).
-- Forms: `src/lib/actions/public.ts` (devis, contact, suivi) — Zod schemas in `src/lib/validation.ts`, honeypot,
-  DB rate limit, service-role writes. Attachments: server issues signed upload URLs, browser uploads straight to
-  the private `quote-attachments` bucket (avoids the 4.5 MB serverless body limit).
-- DB: `supabase/migrations/20261130000000_init.sql` (roles, RLS, buckets, audit, rate limit, Niveau 2 tables).
-- Admin: `src/app/admin/(auth)/login`, `src/app/admin/(panel)/…` guarded in the panel layout + per page
-  `requirePermission()`; actions in `src/lib/actions/admin.ts` (audit + `updateTag` + `refresh`). Admin forms
-  submit via `submitNoReset` (React 19 resets uncontrolled forms after `<form action>`).
-
-- **Local mode (round 2):** without Supabase keys and outside production, `src/lib/mode.ts#isLocalMode` switches
-  storage to `src/lib/repo/local.ts` (JSON in `.local-data/`, gitignored) and auth to a signed cookie
-  (`src/lib/local/auth.ts`, default `admin@archidesign.local` / `archidesign`). All DB access goes through
-  `src/lib/repo` (`repo.*`, same interface for Supabase and local) — never query Supabase directly from pages.
-  Local file routes: `src/app/api/local/*` (signed upload/download, admin media), 404 outside local mode.
-  Admin pages export `instant = false` (session-bound; skeleton in `(panel)/loading.tsx`). Cookie expiry is
-  checked in `proxy.ts` because rendering must not read the clock.
-- E2E check used in round 2: headless Chrome via CDP (devis + attachment, suivi, contact, login, admin devis
-  update, messages, audit, publish réalisation with uploaded cover, delete) — all passing.
-
-Next (needs owner input): real company data in `site.ts`, legal mentions, real photos/projects,
-apply the migration to a Supabase project + create the super admin, deploy to Vercel. Then Niveau 2
-(boutique, commandes, espace client, formations/inscriptions, suivi de projet) on the existing tables.
+Next: generate the 16 images once credits are added (prompts in `imagery.ts`, save to `public/images/<key>.jpg`,
+set `available: true`); real company data and photos; deploy (PostgreSQL + `APP_SECRET`); Niveau 2.
 
 ## Commands
-`pnpm dev` · `pnpm build` · `pnpm lint`. Env vars: see `.env.example` (never commit `.env*`).
+`pnpm dev` · `pnpm build` · `pnpm lint` · `pnpm admin:create`. Env vars: `.env.example` (never commit `.env*`).

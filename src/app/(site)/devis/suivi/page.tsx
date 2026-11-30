@@ -21,9 +21,9 @@ export default function SuiviPage() {
           { href: "/devis/suivi", label: "Suivi" },
         ]}
       />
-      <section className="bg-ivoire pb-24 md:pb-32">
+      <section className="bg-paper pb-24 md:pb-32">
         <div className="container-archi">
-          <div className="bg-blanc p-6 md:p-12">
+          <div className="card-soft p-6 md:p-12">
             <TrackingForm />
           </div>
         </div>

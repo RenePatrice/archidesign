@@ -2,14 +2,14 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const control =
-  "w-full border-0 border-b border-charbon/30 bg-transparent px-0 py-3 text-base text-charbon placeholder:text-charbon/40 transition-colors focus:border-terracotta focus:outline-none focus:ring-0 aria-[invalid=true]:border-terracotta-deep";
+  "w-full rounded-2xl border border-ink/12 bg-blanc px-4 py-3.5 text-base text-ink shadow-[0_1px_2px_rgb(27_36_32/0.04)] placeholder:text-ink/35 transition-[border-color,box-shadow] focus:border-forest focus:shadow-[0_0_0_4px_rgb(31_74_58/0.12)] focus:outline-none aria-[invalid=true]:border-[#b5483a]";
 
 export function Label({ htmlFor, children, required, className }: { htmlFor: string; children: ReactNode; required?: boolean; className?: string }) {
   return (
-    <label htmlFor={htmlFor} className={cn("block text-[0.72rem] font-bold uppercase tracking-[0.16em] text-encre", className)}>
+    <label htmlFor={htmlFor} className={cn("mb-2 block text-[0.85rem] font-medium text-ink", className)}>
       {children}
       {required ? (
-        <span className="text-terracotta" aria-hidden>
+        <span className="text-forest" aria-hidden>
           {" "}
           *
         </span>
@@ -21,7 +21,7 @@ export function Label({ htmlFor, children, required, className }: { htmlFor: str
 export function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} role="alert" className="mt-2 text-sm font-medium text-terracotta-deep">
+    <p id={id} role="alert" className="mt-2 text-sm font-medium text-[#b5483a]">
       {message}
     </p>
   );
@@ -37,7 +37,7 @@ export function Textarea({ className, ...rest }: ComponentProps<"textarea">) {
 
 export function Select({ className, children, ...rest }: ComponentProps<"select">) {
   return (
-    <select className={cn(control, "cursor-pointer appearance-none bg-[length:12px] bg-[right_0.25rem_center] bg-no-repeat pr-8", className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23242522' stroke-width='1.5'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E\")" }} {...rest}>
+    <select className={cn(control, "cursor-pointer appearance-none bg-[length:12px] bg-[right_1.1rem_center] bg-no-repeat pr-10", className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23242522' stroke-width='1.5'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E\")" }} {...rest}>
       {children}
     </select>
   );
