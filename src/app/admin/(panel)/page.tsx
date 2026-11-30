@@ -1,43 +1,29 @@
 import Link from "next/link";
 import { requirePermission } from "@/lib/auth/session";
 import { can, roleLabels } from "@/lib/auth/permissions";
-import { getServerClient } from "@/lib/supabase/server";
+import { repo } from "@/lib/repo";
 import { getPole } from "@/content/poles";
 import { AdminHeader, Panel, QuoteStatusBadge, Stat } from "@/components/admin/ui";
 import { formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Tableau de bord" };
-
-async function count(sb: Awaited<ReturnType<typeof getServerClient>>, table: string, filter?: [string, string | boolean]) {
-  let q = sb.from(table).select("*", { count: "exact", head: true });
-  if (filter) q = q.eq(filter[0], filter[1]);
-  const { count: n } = await q;
-  return n ?? 0;
-}
+export const instant = false; // session-bound back-office page
 
 export default async function DashboardPage() {
   const session = await requirePermission("dashboard.view");
-  const sb = await getServerClient();
   const quotes = can(session.role, "quotes.view");
   const messages = can(session.role, "messages.view");
   const content = can(session.role, "content.manage");
 
   const [newQuotes, inProgress, sentQuotes, newMessages, projects, news, testimonials, recent] = await Promise.all([
-    quotes ? count(sb, "quote_requests", ["status", "nouveau"]) : 0,
-    quotes ? count(sb, "quote_requests", ["status", "en_cours"]) : 0,
-    quotes ? count(sb, "quote_requests", ["status", "devis_envoye"]) : 0,
-    messages ? count(sb, "contact_messages", ["status", "nouveau"]) : 0,
-    content ? count(sb, "projects", ["published", true]) : 0,
-    content ? count(sb, "news_posts", ["published", true]) : 0,
-    content ? count(sb, "testimonials", ["published", true]) : 0,
-    quotes
-      ? sb
-          .from("quote_requests")
-          .select("id, tracking_number, full_name, pole, status, created_at")
-          .order("created_at", { ascending: false })
-          .limit(6)
-          .then((r) => r.data ?? [])
-      : Promise.resolve([]),
+    quotes ? repo.countQuotes("nouveau") : 0,
+    quotes ? repo.countQuotes("en_cours") : 0,
+    quotes ? repo.countQuotes("devis_envoye") : 0,
+    messages ? repo.countMessages("nouveau") : 0,
+    content ? repo.countPublished("projects") : 0,
+    content ? repo.countPublished("news_posts") : 0,
+    content ? repo.countPublished("testimonials") : 0,
+    quotes ? repo.listQuotes({ status: null, q: "", limit: 6 }).then((r) => r.rows) : [],
   ]);
 
   return (
@@ -69,14 +55,14 @@ export default async function DashboardPage() {
           {recent.length ? (
             <ul className="divide-y divide-charbon/5">
               {recent.map((q) => (
-                <li key={q.id as string}>
+                <li key={q.id}>
                   <Link href={`/admin/devis/${q.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 text-sm hover:text-terracotta-deep">
-                    <span className="font-mono text-xs">{q.tracking_number as string}</span>
-                    <span className="font-semibold">{q.full_name as string}</span>
-                    <span className="text-encre">{getPole(q.pole as string)?.shortTitle ?? (q.pole as string)}</span>
+                    <span className="font-mono text-xs">{q.tracking_number}</span>
+                    <span className="font-semibold">{q.full_name}</span>
+                    <span className="text-encre">{getPole(q.pole)?.shortTitle ?? q.pole}</span>
                     <span className="ml-auto flex items-center gap-3">
-                      <QuoteStatusBadge status={q.status as string} />
-                      <span className="text-xs text-encre">{formatDateTime(q.created_at as string)}</span>
+                      <QuoteStatusBadge status={q.status} />
+                      <span className="text-xs text-encre">{formatDateTime(q.created_at)}</span>
                     </span>
                   </Link>
                 </li>

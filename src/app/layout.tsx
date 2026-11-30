@@ -43,7 +43,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${dmSerif.variable} ${manrope.variable} antialiased`}>
+    <html lang="fr" data-scroll-behavior="smooth" className={`${dmSerif.variable} ${manrope.variable} antialiased`}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

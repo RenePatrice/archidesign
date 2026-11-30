@@ -2,6 +2,8 @@ import "server-only";
 import { forbidden, redirect } from "next/navigation";
 import { getServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { isLocalMode } from "@/lib/mode";
+import { readLocalSession } from "@/lib/local/auth";
 import { can, isStaff, type AppRole, type Permission } from "./permissions";
 
 export type StaffSession = {
@@ -13,6 +15,10 @@ export type StaffSession = {
 
 /** Current staff session or null. Reads cookies: call inside <Suspense>. */
 export async function getStaffSession(): Promise<StaffSession | null> {
+  if (isLocalMode) {
+    const admin = await readLocalSession();
+    return admin ? { userId: admin.id, email: admin.email, fullName: admin.fullName, role: admin.role } : null;
+  }
   if (!isSupabaseConfigured) return null;
   const sb = await getServerClient();
   const {

@@ -3,6 +3,9 @@ import { Suspense } from "react";
 import { getStaffSession } from "@/lib/auth/session";
 import { AdminShell } from "@/components/admin/shell";
 
+/** Back-office pages are session-bound and always fresh: navigations may block (skeleton in loading.tsx). */
+export const instant = false;
+
 export default function PanelLayout({ children }: LayoutProps<"/admin">) {
   return (
     <Suspense fallback={<div className="min-h-dvh bg-ivoire" aria-busy="true" />}>

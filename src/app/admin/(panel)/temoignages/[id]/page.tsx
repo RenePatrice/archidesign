@@ -1,23 +1,22 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requirePermission } from "@/lib/auth/session";
-import { getServerClient } from "@/lib/supabase/server";
+import { repo } from "@/lib/repo";
 import { deleteTestimonial } from "@/lib/actions/admin";
 import { AdminHeader } from "@/components/admin/ui";
 import { TestimonialForm, type TestimonialRecord } from "@/components/admin/testimonial-form";
 import { ConfirmSubmit } from "@/components/admin/confirm-submit";
 
 export const metadata = { title: "Modifier le témoignage" };
+export const instant = false; // session-bound back-office page
 
 export default async function EditTestimonialPage({ params, searchParams }: PageProps<"/admin/temoignages/[id]">) {
   await requirePermission("content.manage");
   const { id } = await params;
   const created = (await searchParams).created === "1";
   if (!z.uuid().safeParse(id).success) notFound();
-  const sb = await getServerClient();
-  const { data } = await sb.from("testimonials").select("*").eq("id", id).maybeSingle();
-  if (!data) notFound();
-  const item = data as TestimonialRecord;
+  const item: TestimonialRecord | null = await repo.getTestimonial(id);
+  if (!item) notFound();
 
   return (
     <>

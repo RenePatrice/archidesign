@@ -3,10 +3,14 @@ import Link from "next/link";
 import { Logo } from "@/components/layout/logo";
 import { LoginForm } from "@/components/admin/login-form";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { isLocalMode } from "@/lib/mode";
+import { localAdmin } from "@/lib/local/auth";
 
 export const metadata: Metadata = { title: "Connexion" };
 
 export default function LoginPage() {
+  const local = isLocalMode ? localAdmin() : null;
+  const defaultPassword = !process.env.LOCAL_ADMIN_PASSWORD;
   return (
     <main className="grid min-h-dvh md:grid-cols-2">
       <div className="blueprint-dark hidden flex-col justify-between bg-charbon p-12 text-ivoire md:flex">
@@ -24,7 +28,22 @@ export default function LoginPage() {
             <Logo />
           </div>
           <h1 className="mt-10 text-4xl md:mt-0">Connexion</h1>
-          {!isSupabaseConfigured ? (
+          {local ? (
+            <div role="note" className="mt-6 border-l-2 border-olive bg-olive/10 px-4 py-3 text-sm leading-relaxed">
+              <p className="font-semibold">Mode local (développement)</p>
+              <p className="mt-1">
+                Données enregistrées dans <code>.local-data/</code>. Identifiant : <code>{local.email}</code>
+                {defaultPassword ? (
+                  <>
+                    {" "}
+                    · mot de passe : <code>{local.password}</code>
+                  </>
+                ) : (
+                  " · mot de passe défini dans .env.local"
+                )}
+              </p>
+            </div>
+          ) : !isSupabaseConfigured ? (
             <p role="alert" className="mt-6 border-l-2 border-terracotta bg-terracotta/10 px-4 py-3 text-sm">
               Supabase n’est pas encore configuré : renseignez les variables d’environnement (voir README).
             </p>

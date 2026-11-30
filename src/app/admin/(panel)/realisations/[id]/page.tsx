@@ -2,23 +2,22 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requirePermission } from "@/lib/auth/session";
-import { getServerClient } from "@/lib/supabase/server";
+import { repo } from "@/lib/repo";
 import { deleteProject } from "@/lib/actions/admin";
 import { AdminHeader } from "@/components/admin/ui";
 import { ProjectForm, type ProjectRecord } from "@/components/admin/project-form";
 import { ConfirmSubmit } from "@/components/admin/confirm-submit";
 
 export const metadata = { title: "Modifier la réalisation" };
+export const instant = false; // session-bound back-office page
 
 export default async function EditProjectPage({ params, searchParams }: PageProps<"/admin/realisations/[id]">) {
   await requirePermission("content.manage");
   const { id } = await params;
   const created = (await searchParams).created === "1";
   if (!z.uuid().safeParse(id).success) notFound();
-  const sb = await getServerClient();
-  const { data } = await sb.from("projects").select("*").eq("id", id).maybeSingle();
-  if (!data) notFound();
-  const project = data as ProjectRecord;
+  const project: ProjectRecord | null = await repo.getProject(id);
+  if (!project) notFound();
 
   return (
     <>

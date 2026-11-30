@@ -11,7 +11,13 @@ type Mail = { to: string | string[]; subject: string; text: string; replyTo?: st
 export async function sendMail({ to, subject, text, replyTo }: Mail) {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
-  if (!key || !from) return { sent: false as const, reason: "not-configured" };
+  if (!key || !from) {
+    if (process.env.NODE_ENV !== "production") {
+      const body = text.split("\n").join("\n  ");
+      console.info(`\n[email:dev] → ${[to].flat().join(", ")}\n  ${subject}\n  ${body}\n`);
+    }
+    return { sent: false as const, reason: "not-configured" };
+  }
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",

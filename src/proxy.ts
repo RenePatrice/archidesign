@@ -10,7 +10,16 @@ export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const isLogin = request.nextUrl.pathname === "/admin/login";
-  if (!url || !key) return isLogin ? NextResponse.next() : NextResponse.redirect(new URL("/admin/login", request.url));
+  if (!url || !key) {
+    // local development mode: optimistic check on the signed session cookie
+    // (verified for real in the admin layout via getStaffSession)
+    const exp = Number(request.cookies.get("ad_local_session")?.value.split(".")[1] ?? 0);
+    const localSession = process.env.NODE_ENV !== "production" && exp * 1000 > Date.now();
+    if (isLogin || localSession) return NextResponse.next();
+    const res = NextResponse.redirect(new URL("/admin/login", request.url));
+    res.cookies.delete("ad_local_session");
+    return res;
+  }
 
   let response = NextResponse.next({ request });
   const supabase = createServerClient(url, key, {

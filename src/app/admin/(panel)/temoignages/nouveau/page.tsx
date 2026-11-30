@@ -3,6 +3,7 @@ import { AdminHeader } from "@/components/admin/ui";
 import { TestimonialForm } from "@/components/admin/testimonial-form";
 
 export const metadata = { title: "Nouveau témoignage" };
+export const instant = false; // session-bound back-office page
 
 export default async function NewTestimonialPage() {
   await requirePermission("content.manage");

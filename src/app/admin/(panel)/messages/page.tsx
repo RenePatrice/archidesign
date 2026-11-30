@@ -1,22 +1,20 @@
 import Link from "next/link";
 import { requirePermission } from "@/lib/auth/session";
-import { getServerClient } from "@/lib/supabase/server";
+import { repo } from "@/lib/repo";
 import { updateMessageStatus } from "@/lib/actions/admin";
 import { messageStatuses } from "@/lib/status";
 import { AdminHeader, ConfigNotice, Panel, Pill } from "@/components/admin/ui";
 import { cn, formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Messages" };
+export const instant = false; // session-bound back-office page
 
 export default async function MessagesPage({ searchParams }: PageProps<"/admin/messages">) {
   await requirePermission("messages.view");
   const sp = await searchParams;
   const statut = typeof sp.statut === "string" && messageStatuses.some((s) => s.value === sp.statut) ? sp.statut : null;
 
-  const sb = await getServerClient();
-  let query = sb.from("contact_messages").select("*").order("created_at", { ascending: false }).limit(100);
-  query = statut ? query.eq("status", statut) : query.neq("status", "archive");
-  const { data, error } = await query;
+  const data = await repo.listMessages(statut).catch(() => null);
 
   return (
     <>
@@ -36,9 +34,9 @@ export default async function MessagesPage({ searchParams }: PageProps<"/admin/m
           </Link>
         ))}
       </nav>
-      {error ? (
+      {!data ? (
         <ConfigNotice />
-      ) : data?.length ? (
+      ) : data.length ? (
         <ul className="space-y-4">
           {data.map((m) => (
             <li key={m.id}>

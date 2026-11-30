@@ -23,7 +23,18 @@ export function MediaInput({ name, label, defaultValue, error, folder }: { name:
     if (file.size > MAX) return setMsg("Image trop lourde (8 Mo max).");
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!url || !key) return setMsg("Supabase non configuré.");
+    if (!url || !key) {
+      // local development store
+      setBusy(true);
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/local/media", { method: "POST", body }).catch(() => null);
+      const json = (await res?.json().catch(() => null)) as { url?: string; error?: string } | null;
+      setBusy(false);
+      if (!res?.ok || !json?.url) return setMsg(json?.error ?? "Échec du téléversement.");
+      setValue(json.url);
+      return;
+    }
     setBusy(true);
     const sb = createBrowserClient(url, key);
     const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";

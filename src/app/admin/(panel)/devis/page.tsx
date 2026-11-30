@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { requirePermission } from "@/lib/auth/session";
-import { getServerClient } from "@/lib/supabase/server";
+import { repo } from "@/lib/repo";
 import { quoteStatuses } from "@/lib/status";
 import { getPole } from "@/content/poles";
 import { AdminHeader, ConfigNotice, QuoteStatusBadge, Table } from "@/components/admin/ui";
 import { cn, formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Demandes de devis" };
+export const instant = false; // session-bound back-office page
 
 const PAGE_SIZE = 50;
 
@@ -16,19 +17,9 @@ export default async function DevisListPage({ searchParams }: PageProps<"/admin/
   const statut = typeof sp.statut === "string" && quoteStatuses.some((s) => s.value === sp.statut) ? sp.statut : null;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "";
 
-  const sb = await getServerClient();
-  let query = sb
-    .from("quote_requests")
-    .select("id, tracking_number, full_name, email, pole, service, status, created_at", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .limit(PAGE_SIZE);
-  if (statut) query = query.eq("status", statut);
-  else query = query.neq("status", "archive");
-  if (q) {
-    const safe = q.replace(/[%_,()*]/g, " ");
-    query = query.or(`tracking_number.ilike.%${safe}%,full_name.ilike.%${safe}%,email.ilike.%${safe}%`);
-  }
-  const { data, error, count } = await query;
+  const result = await repo.listQuotes({ status: statut, q, limit: PAGE_SIZE }).catch(() => null);
+  const data = result?.rows;
+  const count = result?.count;
 
   return (
     <>
@@ -58,7 +49,7 @@ export default async function DevisListPage({ searchParams }: PageProps<"/admin/
           <button className="bg-charbon px-4 text-xs font-semibold text-ivoire">OK</button>
         </form>
       </div>
-      {error ? (
+      {!result ? (
         <ConfigNotice />
       ) : (
         <Table head={["N° de suivi", "Demandeur", "Pôle", "Statut", "Reçue le"]} empty={!data?.length}>

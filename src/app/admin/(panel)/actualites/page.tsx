@@ -1,20 +1,17 @@
 import Link from "next/link";
 import { requirePermission } from "@/lib/auth/session";
-import { getServerClient } from "@/lib/supabase/server";
+import { repo } from "@/lib/repo";
 import { newsCategoryLabel } from "@/content/news";
 import { AdminHeader, ConfigNotice, Pill, Table } from "@/components/admin/ui";
 import { LinkButton } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Actualités" };
+export const instant = false; // session-bound back-office page
 
 export default async function AdminNewsPage() {
   await requirePermission("content.manage");
-  const sb = await getServerClient();
-  const { data, error } = await sb
-    .from("news_posts")
-    .select("id, title, slug, category, published, published_at, updated_at")
-    .order("created_at", { ascending: false });
+  const data = await repo.listNews().catch(() => null);
 
   return (
     <>
@@ -27,7 +24,7 @@ export default async function AdminNewsPage() {
           </LinkButton>
         }
       />
-      {error ? (
+      {!data ? (
         <ConfigNotice />
       ) : (
         <Table head={["Titre", "Catégorie", "Statut", "Modifié le"]} empty={!data?.length}>

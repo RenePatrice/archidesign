@@ -1,24 +1,29 @@
 import { requirePermission } from "@/lib/auth/session";
-import { getServerClient } from "@/lib/supabase/server";
+import { repo } from "@/lib/repo";
+import { isLocalMode } from "@/lib/mode";
 import { updateUserRole } from "@/lib/actions/admin";
 import { appRoles, roleLabels, type AppRole } from "@/lib/auth/permissions";
 import { AdminHeader, ConfigNotice, Panel, Table } from "@/components/admin/ui";
 import { formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Utilisateurs & rôles" };
+export const instant = false; // session-bound back-office page
 
 export default async function UsersPage() {
   const session = await requirePermission("users.manage");
-  const sb = await getServerClient();
-  const { data, error } = await sb.from("profiles").select("id, full_name, email, role, created_at").order("created_at");
+  const data = await repo.listProfiles().catch(() => null);
 
   return (
     <>
       <AdminHeader
         title="Utilisateurs & rôles"
-        description="Les comptes sont créés dans Supabase (Authentication → Users → Invite). Attribuez ensuite le rôle ici : chaque rôle ne voit que les fonctions nécessaires."
+        description={
+          isLocalMode
+            ? "Mode local : un seul compte, défini dans .env.local (LOCAL_ADMIN_EMAIL, LOCAL_ADMIN_PASSWORD). Changez LOCAL_ADMIN_ROLE pour tester les autres rôles."
+            : "Les comptes sont créés dans Supabase (Authentication → Users → Invite). Attribuez ensuite le rôle ici : chaque rôle ne voit que les fonctions nécessaires."
+        }
       />
-      {error ? (
+      {!data ? (
         <ConfigNotice />
       ) : (
         <Table head={["Utilisateur", "Rôle", "Créé le"]} empty={!data?.length}>

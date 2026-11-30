@@ -24,8 +24,22 @@ cp .env.example .env.local   # puis compléter
 pnpm dev                     # http://localhost:3000
 ```
 
-Sans variables Supabase, le site public fonctionne avec le contenu statique ; les formulaires affichent
-un message « service indisponible » et le back-office est inaccessible.
+### Mode local (sans Supabase)
+
+Tant que les clés Supabase sont vides, `pnpm dev` fonctionne en **mode local** : tout le parcours est
+utilisable sur votre machine.
+
+- Demandes de devis, messages, contenus et journal d’audit enregistrés dans `.local-data/db.json` ;
+  pièces jointes et images dans `.local-data/` (dossier ignoré par git — supprimez-le pour repartir de zéro).
+- Back-office sur http://localhost:3000/admin avec un compte local :
+  `admin@archidesign.local` / `archidesign` (modifiable via `LOCAL_ADMIN_*` dans `.env.local` ;
+  `LOCAL_ADMIN_ROLE=commercial`, `editeur`… pour tester les droits de chaque rôle).
+- Les e-mails qui seraient envoyés s’affichent dans le terminal (`[email:dev]`).
+- La limite anti-abus s’applique aussi en local (5 devis / heure) : redémarrez `pnpm dev` pour la réinitialiser.
+
+Le mode local n’est **jamais** actif en production (`pnpm build` / `pnpm start`, Vercel) : sans Supabase,
+les formulaires y affichent « service indisponible » et le back-office reste fermé. Dès que les clés
+Supabase sont renseignées, l’application les utilise automatiquement.
 
 ## Mise en place Supabase
 

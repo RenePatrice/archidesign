@@ -4,8 +4,9 @@ import { z } from "zod";
 import { getPole } from "@/content/poles";
 import { site } from "@/content/site";
 import { sendMail, staffRecipients } from "@/lib/email";
+import { hasBackend } from "@/lib/mode";
+import { repo, RepoError, type QuoteRow, type UploadTicket } from "@/lib/repo";
 import { isBot, rateLimit, safeFileName, trackingNumber } from "@/lib/security";
-import { getServiceClient } from "@/lib/supabase/service";
 import { quoteStatusLabel } from "@/lib/status";
 import {
   contactSchema,
@@ -21,7 +22,7 @@ const UNAVAILABLE =
 const TOO_MANY = "Trop de tentatives. Merci de réessayer un peu plus tard.";
 const INVALID = "Certaines informations sont à corriger.";
 
-export type QuoteUpload = { path: string; token: string; name: string };
+export type QuoteUpload = UploadTicket;
 
 // ------------------------------------------------------------------ devis
 export async function submitQuote(
@@ -40,16 +41,12 @@ export async function submitQuote(
   if (!pole) return { ok: false, error: INVALID };
   const service = v.service ? pole.services.find((s) => s.slug === v.service) : undefined;
   if (v.service && !service) return { ok: false, error: INVALID, fieldErrors: { service: ["Prestation inconnue."] } };
+  if (!hasBackend) return { ok: false, error: UNAVAILABLE };
 
-  const sb = getServiceClient();
-  if (!sb) return { ok: false, error: UNAVAILABLE };
-
-  let quote: { id: string; tracking_number: string } | null = null;
-  for (let attempt = 0; attempt < 4 && !quote; attempt++) {
-    const { data, error } = await sb
-      .from("quote_requests")
-      .insert({
-        tracking_number: trackingNumber(),
+  let quote: QuoteRow;
+  try {
+    quote = await repo.insertQuote(
+      {
         pole: pole.slug,
         service: service?.slug ?? null,
         project_type: v.projectType,
@@ -63,35 +60,18 @@ export async function submitQuote(
         company: v.company || null,
         preferred_contact: v.preferredContact,
         consent: true,
-      })
-      .select("id, tracking_number")
-      .single();
-    if (!error) quote = data;
-    else if (error.code !== "23505") {
-      console.error("[devis] insert:", error.message);
-      return { ok: false, error: "Votre demande n’a pas pu être enregistrée. Merci de réessayer." };
-    }
+      },
+      trackingNumber,
+    );
+  } catch (e) {
+    return { ok: false, error: e instanceof RepoError && e.code === "unavailable" ? UNAVAILABLE : "Votre demande n’a pas pu être enregistrée. Merci de réessayer." };
   }
-  if (!quote) return { ok: false, error: "Votre demande n’a pas pu être enregistrée. Merci de réessayer." };
 
-  // signed, single-use upload URLs: files go straight from the browser to the private bucket
+  // single-use upload tickets: files go straight from the browser to storage
   const uploads: QuoteUpload[] = [];
   for (const [i, file] of v.attachments.entries()) {
-    const path = `${quote.id}/${i + 1}-${safeFileName(file.name)}`;
-    const { data, error } = await sb.storage.from("quote-attachments").createSignedUploadUrl(path);
-    if (error || !data) {
-      console.error("[devis] signed url:", error?.message);
-      continue;
-    }
-    const { error: rowError } = await sb.from("quote_attachments").insert({
-      quote_id: quote.id,
-      path,
-      file_name: file.name.slice(0, 200),
-      size_bytes: file.size,
-      mime_type: file.type,
-    });
-    if (rowError) console.error("[devis] attachment row:", rowError.message);
-    else uploads.push({ path, token: data.token, name: file.name });
+    const ticket = await repo.createAttachmentUpload(quote.id, `${quote.id}/${i + 1}-${safeFileName(file.name)}`, file).catch(() => null);
+    if (ticket) uploads.push(ticket);
   }
 
   const label = service ? `${pole.title} — ${service.title}` : pole.title;
@@ -149,20 +129,18 @@ export async function submitContact(input: ContactInput, honeypot: string): Prom
     return { ok: false, error: INVALID, fieldErrors: z.flattenError(parsed.error).fieldErrors as Record<string, string[]> };
   }
   const v = parsed.data;
-  const sb = getServiceClient();
-  if (!sb) return { ok: false, error: UNAVAILABLE };
+  if (!hasBackend) return { ok: false, error: UNAVAILABLE };
 
-  const { error } = await sb.from("contact_messages").insert({
-    full_name: v.fullName,
-    email: v.email.toLowerCase(),
-    phone: v.phone || null,
-    subject: v.subject,
-    message: v.message,
-    consent: true,
-  });
-  if (error) {
-    console.error("[contact] insert:", error.message);
-    return { ok: false, error: "Votre message n’a pas pu être envoyé. Merci de réessayer." };
+  try {
+    await repo.insertMessage({
+      full_name: v.fullName,
+      email: v.email.toLowerCase(),
+      phone: v.phone || null,
+      subject: v.subject,
+      message: v.message,
+    });
+  } catch (e) {
+    return { ok: false, error: e instanceof RepoError && e.code === "unavailable" ? UNAVAILABLE : "Votre message n’a pas pu être envoyé. Merci de réessayer." };
   }
 
   if (staffRecipients().length) {
@@ -192,30 +170,26 @@ export async function lookupQuote(input: { trackingNumber: string; email: string
   if (!parsed.success) {
     return { ok: false, error: INVALID, fieldErrors: z.flattenError(parsed.error).fieldErrors as Record<string, string[]> };
   }
-  const sb = getServiceClient();
-  if (!sb) return { ok: false, error: UNAVAILABLE };
+  if (!hasBackend) return { ok: false, error: UNAVAILABLE };
 
   const NOT_FOUND = "Aucune demande ne correspond à ce numéro et à cette adresse e-mail.";
-  const { data, error } = await sb
-    .from("quote_requests")
-    .select("tracking_number, status, pole, email, created_at, updated_at")
-    .eq("tracking_number", parsed.data.trackingNumber)
-    .maybeSingle();
-  if (error) {
-    console.error("[suivi]", error.message);
+  let q: QuoteRow | null;
+  try {
+    q = await repo.quoteByTracking(parsed.data.trackingNumber);
+  } catch {
     return { ok: false, error: "La recherche a échoué. Merci de réessayer." };
   }
-  if (!data || (data.email as string).toLowerCase() !== parsed.data.email.toLowerCase()) return { ok: false, error: NOT_FOUND };
+  if (!q || q.email.toLowerCase() !== parsed.data.email.toLowerCase()) return { ok: false, error: NOT_FOUND };
 
   return {
     ok: true,
     data: {
-      trackingNumber: data.tracking_number as string,
-      status: data.status as string,
-      statusLabel: quoteStatusLabel(data.status as string),
-      pole: getPole(data.pole as string)?.title ?? (data.pole as string),
-      createdAt: data.created_at as string,
-      updatedAt: data.updated_at as string,
+      trackingNumber: q.tracking_number,
+      status: q.status,
+      statusLabel: quoteStatusLabel(q.status),
+      pole: getPole(q.pole)?.title ?? q.pole,
+      createdAt: q.created_at,
+      updatedAt: q.updated_at,
     },
   };
 }

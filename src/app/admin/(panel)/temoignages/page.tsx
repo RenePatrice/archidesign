@@ -1,20 +1,16 @@
 import Link from "next/link";
 import { requirePermission } from "@/lib/auth/session";
-import { getServerClient } from "@/lib/supabase/server";
+import { repo } from "@/lib/repo";
 import { AdminHeader, ConfigNotice, Pill, Table } from "@/components/admin/ui";
 import { LinkButton } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Témoignages" };
+export const instant = false; // session-bound back-office page
 
 export default async function AdminTestimonialsPage() {
   await requirePermission("content.manage");
-  const sb = await getServerClient();
-  const { data, error } = await sb
-    .from("testimonials")
-    .select("id, author_name, author_role, content, consent_confirmed, published, updated_at")
-    .order("sort_order")
-    .order("created_at", { ascending: false });
+  const data = await repo.listTestimonials().catch(() => null);
 
   return (
     <>
@@ -27,7 +23,7 @@ export default async function AdminTestimonialsPage() {
           </LinkButton>
         }
       />
-      {error ? (
+      {!data ? (
         <ConfigNotice />
       ) : (
         <Table head={["Auteur", "Extrait", "Statut", "Modifié le"]} empty={!data?.length}>

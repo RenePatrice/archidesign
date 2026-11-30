@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requirePermission } from "@/lib/auth/session";
 import { can } from "@/lib/auth/permissions";
-import { getServerClient } from "@/lib/supabase/server";
+import { repo } from "@/lib/repo";
 import { deleteQuote } from "@/lib/actions/admin";
 import { getService, getPole } from "@/content/poles";
 import { quoteStatusLabel } from "@/lib/status";
@@ -14,17 +14,15 @@ import { formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Demande de devis" };
 
+const contactLabels: Record<string, string> = { telephone: "Téléphone", whatsapp: "WhatsApp", email: "E-mail" };
+export const instant = false; // session-bound back-office page
+
 export default async function DevisDetailPage({ params }: PageProps<"/admin/devis/[id]">) {
   const session = await requirePermission("quotes.view");
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const sb = await getServerClient();
-  const [{ data: q }, { data: files }, { data: history }] = await Promise.all([
-    sb.from("quote_requests").select("*").eq("id", id).maybeSingle(),
-    sb.from("quote_attachments").select("id, path, file_name, size_bytes, mime_type").eq("quote_id", id).order("created_at"),
-    sb.from("quote_status_history").select("status, created_at").eq("quote_id", id).order("created_at", { ascending: false }),
-  ]);
+  const [q, files, history] = await Promise.all([repo.getQuote(id), repo.listAttachments(id), repo.listHistory(id)]);
   if (!q) notFound();
 
   const found = q.service ? getService(q.pole, q.service) : undefined;
@@ -58,7 +56,7 @@ export default async function DevisDetailPage({ params }: PageProps<"/admin/devi
                 </div>
               ))}
             </dl>
-            <h3 className="mt-8 text-xs font-bold uppercase tracking-[0.12em] text-encre">Description</h3>
+            <h3 className="mt-8 font-sans text-xs font-bold uppercase tracking-[0.12em] text-encre">Description</h3>
             <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{q.description}</p>
           </Panel>
 
@@ -69,7 +67,7 @@ export default async function DevisDetailPage({ params }: PageProps<"/admin/devi
                   <li key={f.id} className="flex items-center justify-between gap-4 py-2 text-sm">
                     <span className="min-w-0 truncate">{f.file_name}</span>
                     <span className="flex shrink-0 items-center gap-4">
-                      <span className="text-xs text-encre">{Math.round(f.size_bytes / 1024)} Ko</span>
+                      <span className="text-xs text-encre">{Math.max(1, Math.round(f.size_bytes / 1024))} Ko</span>
                       <AttachmentLink path={f.path} />
                     </span>
                   </li>
@@ -96,7 +94,7 @@ export default async function DevisDetailPage({ params }: PageProps<"/admin/devi
                   {q.phone}
                 </a>
               </li>
-              <li className="text-encre">Contact préféré : {q.preferred_contact ?? "—"}</li>
+              <li className="text-encre">Contact préféré : {contactLabels[q.preferred_contact ?? ""] ?? "—"}</li>
               <li className="text-xs text-encre">Consentement recueilli le {formatDateTime(q.consent_at)}</li>
             </ul>
           </Panel>

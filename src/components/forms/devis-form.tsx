@@ -127,7 +127,17 @@ export function DevisForm({ defaultPole, defaultService }: { defaultPole?: strin
       const sb = getBrowserClient();
       for (const u of res.data.uploads) {
         const file = files.find((f) => f.name === u.name);
-        if (!file || !sb) {
+        if (!file) {
+          failed.push(u.name);
+          continue;
+        }
+        if (u.url) {
+          // local development store
+          const r = await fetch(u.url, { method: "PUT", headers: { "Content-Type": file.type }, body: file }).catch(() => null);
+          if (!r?.ok) failed.push(u.name);
+          continue;
+        }
+        if (!sb) {
           failed.push(u.name);
           continue;
         }

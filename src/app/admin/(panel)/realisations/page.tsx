@@ -1,21 +1,17 @@
 import Link from "next/link";
 import { requirePermission } from "@/lib/auth/session";
-import { getServerClient } from "@/lib/supabase/server";
+import { repo } from "@/lib/repo";
 import { categoryLabel } from "@/content/projects";
 import { AdminHeader, ConfigNotice, Pill, Table } from "@/components/admin/ui";
 import { LinkButton } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Réalisations" };
+export const instant = false; // session-bound back-office page
 
 export default async function AdminProjectsPage() {
   await requirePermission("content.manage");
-  const sb = await getServerClient();
-  const { data, error } = await sb
-    .from("projects")
-    .select("id, title, slug, category, published, featured, updated_at")
-    .order("sort_order")
-    .order("created_at", { ascending: false });
+  const data = await repo.listProjects().catch(() => null);
 
   return (
     <>
@@ -28,7 +24,7 @@ export default async function AdminProjectsPage() {
           </LinkButton>
         }
       />
-      {error ? (
+      {!data ? (
         <ConfigNotice />
       ) : (
         <Table head={["Titre", "Catégorie", "Statut", "Modifiée le"]} empty={!data?.length}>

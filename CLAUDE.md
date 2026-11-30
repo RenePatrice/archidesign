@@ -55,7 +55,17 @@ Niveau 1 is built; `pnpm lint`, `tsc` and `pnpm build` are clean (79 routes, pub
   `requirePermission()`; actions in `src/lib/actions/admin.ts` (audit + `updateTag` + `refresh`). Admin forms
   submit via `submitNoReset` (React 19 resets uncontrolled forms after `<form action>`).
 
-Next (round 2, needs owner input): real company data in `site.ts`, legal mentions, real photos/projects,
+- **Local mode (round 2):** without Supabase keys and outside production, `src/lib/mode.ts#isLocalMode` switches
+  storage to `src/lib/repo/local.ts` (JSON in `.local-data/`, gitignored) and auth to a signed cookie
+  (`src/lib/local/auth.ts`, default `admin@archidesign.local` / `archidesign`). All DB access goes through
+  `src/lib/repo` (`repo.*`, same interface for Supabase and local) — never query Supabase directly from pages.
+  Local file routes: `src/app/api/local/*` (signed upload/download, admin media), 404 outside local mode.
+  Admin pages export `instant = false` (session-bound; skeleton in `(panel)/loading.tsx`). Cookie expiry is
+  checked in `proxy.ts` because rendering must not read the clock.
+- E2E check used in round 2: headless Chrome via CDP (devis + attachment, suivi, contact, login, admin devis
+  update, messages, audit, publish réalisation with uploaded cover, delete) — all passing.
+
+Next (needs owner input): real company data in `site.ts`, legal mentions, real photos/projects,
 apply the migration to a Supabase project + create the super admin, deploy to Vercel. Then Niveau 2
 (boutique, commandes, espace client, formations/inscriptions, suivi de projet) on the existing tables.
 
