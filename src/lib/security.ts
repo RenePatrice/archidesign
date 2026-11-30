@@ -61,11 +61,11 @@ export function isBot(formValue: unknown) {
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I
 
 /** Tracking number AD-YYYY-XXXXXX. */
-export function trackingNumber() {
+export function trackingNumber(prefix = "AD") {
   const year = new Date().getFullYear();
   let suffix = "";
   for (let i = 0; i < 6; i++) suffix += ALPHABET[randomInt(ALPHABET.length)];
-  return `AD-${year}-${suffix}`;
+  return `${prefix}-${year}-${suffix}`;
 }
 
 export function safeFileName(name: string) {

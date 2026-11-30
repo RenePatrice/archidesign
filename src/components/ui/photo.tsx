@@ -14,6 +14,7 @@ export function Photo({
   priority,
   tag = true,
   zoom,
+  imgClassName,
 }: {
   name: ImageKey;
   className?: string;
@@ -23,13 +24,15 @@ export function Photo({
   tag?: boolean;
   /** slow Ken Burns zoom (hero) */
   zoom?: boolean;
+  /** extra classes on the <img> (e.g. "tile-img" for the hover lift) */
+  imgClassName?: string;
 }) {
   const img = imagery[name];
   return (
     <div className={cn("photo relative overflow-hidden bg-linen", className)}>
       {img.available ? (
         <>
-          <Image src={imageSrc(name)} alt={img.alt} fill sizes={sizes} priority={priority} className={cn("object-cover", zoom && "photo-zoom")} />
+          <Image src={imageSrc(name)} alt={img.alt} fill sizes={sizes} priority={priority} className={cn("object-cover", zoom && "photo-zoom", imgClassName)} />
           {tag ? (
             <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-ink/45 px-2.5 py-1 text-[0.6rem] font-medium uppercase tracking-[0.16em] text-paper/90 backdrop-blur-sm">
               Illustration

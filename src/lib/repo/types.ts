@@ -130,6 +130,141 @@ export type AuditRow = {
   actor_name: string | null;
 };
 
+
+// ---------------------------------------------------------------- boutique
+export type ProductRow = {
+  id: string;
+  slug: string;
+  title: string;
+  category_slug: string | null;
+  category_title: string | null;
+  description: string;
+  price_gnf: number | null;
+  stock: number;
+  stock_alert: number;
+  unit: string | null;
+  images: string[];
+  featured: boolean;
+  published: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ProductInput = {
+  slug: string;
+  title: string;
+  category_slug: string;
+  description: string;
+  price_gnf: number | null;
+  stock: number;
+  stock_alert: number;
+  unit: string | null;
+  images: string[];
+  featured: boolean;
+  published: boolean;
+  sort_order: number;
+};
+
+export type OrderRow = {
+  id: string;
+  order_number: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  delivery_mode: "retrait" | "livraison";
+  address: string | null;
+  city: string | null;
+  notes: string | null;
+  total_gnf: number;
+  status: string;
+  payment_method: string | null;
+  is_demo: boolean;
+  items_count: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type OrderItemRow = { id: string; title: string; product_slug: string | null; unit_price: number; quantity: number };
+
+export type NewOrder = {
+  full_name: string;
+  email: string;
+  phone: string;
+  delivery_mode: "retrait" | "livraison";
+  address: string | null;
+  city: string | null;
+  notes: string | null;
+  payment_method: string;
+  is_demo: boolean;
+  items: { product_id: string | null; slug: string; title: string; unit_price: number; quantity: number }[];
+};
+
+// ---------------------------------------------------------------- formations
+export type TrainingRow = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  program: { title: string; description?: string }[];
+  duration: string | null;
+  price_gnf: number | null;
+  admission: string | null;
+  level: string | null;
+  format: string | null;
+  audience: string | null;
+  image_url: string | null;
+  outcomes: string[];
+  requirements: string[];
+  published: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type TrainingInput = Omit<TrainingRow, "id" | "created_at" | "updated_at">;
+
+export type SessionRow = {
+  id: string;
+  training_id: string;
+  training_slug: string;
+  training_title: string;
+  starts_on: string;
+  ends_on: string | null;
+  seats: number | null;
+  location: string | null;
+  schedule: string | null;
+  status: string;
+  enrolled: number;
+};
+
+export type SessionInput = { training_id: string; starts_on: string; ends_on: string | null; seats: number | null; location: string | null; schedule: string | null; status: string };
+
+export type EnrollmentRow = {
+  id: string;
+  training_id: string | null;
+  training_slug: string | null;
+  training_title: string | null;
+  session_id: string | null;
+  session_starts_on: string | null;
+  full_name: string;
+  email: string;
+  phone: string;
+  status: string;
+  message: string | null;
+  created_at: string;
+};
+
+export type NewEnrollment = {
+  training_id: string | null;
+  training_slug: string;
+  session_id: string | null;
+  full_name: string;
+  email: string;
+  phone: string;
+  message: string | null;
+};
+
 /** Single-use upload ticket for a devis attachment (signed URL to our upload route). */
 export type UploadTicket = { attachmentId: string; name: string; url: string };
 
@@ -195,6 +330,37 @@ export type Repo = {
   userForLogin(email: string): Promise<(UserRow & { password_hash: string }) | null>;
   createUser(input: { email: string; full_name: string | null; role: string; password_hash: string }): Promise<string>;
   updateUser(id: string, patch: { role?: string; active?: boolean; password_hash?: string }): Promise<void>;
+
+  // ---- boutique
+  publishedProducts(): Promise<ProductRow[]>;
+  listProducts(): Promise<ProductRow[]>;
+  getProduct(id: string): Promise<ProductRow | null>;
+  productsBySlugs(slugs: string[]): Promise<ProductRow[]>;
+  saveProduct(id: string | null, input: ProductInput): Promise<string>;
+  deleteProduct(id: string): Promise<void>;
+  lowStockProducts(): Promise<ProductRow[]>;
+  createOrder(input: NewOrder, makeNumber: () => string): Promise<OrderRow>;
+  listOrders(status: string | null): Promise<OrderRow[]>;
+  getOrder(id: string): Promise<{ order: OrderRow; items: OrderItemRow[] } | null>;
+  orderByNumber(orderNumber: string): Promise<{ order: OrderRow; items: OrderItemRow[] } | null>;
+  updateOrderStatus(id: string, status: string): Promise<void>;
+  countOrders(status: string): Promise<number>;
+  ordersPerWeek(weeks: number): Promise<{ week: string; count: number; total: number }[]>;
+
+  // ---- formations
+  publishedTrainings(): Promise<TrainingRow[]>;
+  listTrainings(): Promise<TrainingRow[]>;
+  getTraining(id: string): Promise<TrainingRow | null>;
+  saveTraining(id: string | null, input: TrainingInput): Promise<string>;
+  deleteTraining(id: string): Promise<void>;
+  upcomingSessions(): Promise<SessionRow[]>;
+  listSessions(trainingId: string | null): Promise<SessionRow[]>;
+  saveSession(id: string | null, input: SessionInput): Promise<string>;
+  deleteSession(id: string): Promise<void>;
+  createEnrollment(input: NewEnrollment): Promise<string>;
+  listEnrollments(status: string | null): Promise<EnrollmentRow[]>;
+  updateEnrollmentStatus(id: string, status: string): Promise<void>;
+  countEnrollments(status: string): Promise<number>;
 
   audit(entry: { actorId: string; action: string; entity: string; entityId: string | null; details?: Record<string, unknown> }): Promise<void>;
   listAudit(limit: number): Promise<AuditRow[]>;

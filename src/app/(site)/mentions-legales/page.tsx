@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { site } from "@/content/site";
 import { PageHero } from "@/components/site/page-hero";
+import { imagery } from "@/content/imagery";
 
 export const metadata: Metadata = {
   title: "Mentions légales",
@@ -34,6 +35,22 @@ export default function MentionsLegalesPage() {
               L’ensemble des contenus de ce site (textes, illustrations, plans, photographies, logos) est la propriété de {site.legalName} ou
               de leurs auteurs respectifs. Toute reproduction sans autorisation préalable est interdite.
             </p>
+            <h2>Crédits photographiques</h2>
+            <p>
+              Les photographies marquées « Illustration » sont des images libres de droits (licence CC0, domaine public) utilisées à titre
+              d’ambiance. Elles ne représentent pas des réalisations d’{site.shortName}.
+            </p>
+            <ul>
+              {Object.entries(imagery).map(([key, img]) => (
+                <li key={key}>
+                  {img.alt} — {img.credit.creator ? `${img.credit.creator}, ` : ""}
+                  <a href={img.credit.page} target="_blank" rel="noopener noreferrer" className="underline decoration-forest/30 underline-offset-4 hover:text-forest">
+                    {img.credit.source}
+                  </a>{" "}
+                  ({img.credit.license})
+                </li>
+              ))}
+            </ul>
             <h2>Responsabilité</h2>
             <p>
               Les informations publiées sont fournies à titre indicatif. Les propositions, estimations et visuels présentés sur le site ne

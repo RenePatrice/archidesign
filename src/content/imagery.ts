@@ -1,14 +1,14 @@
 /**
  * Photographic imagery of the public site.
  *
- * These are ILLUSTRATIONS (AI-generated or stock), never presented as
- * ARCHI-DESIGN's completed projects: every photo carries a small
- * « Illustration » tag and the portfolio keeps its own (real or « Exemple »)
- * visuals. Replace them with the company's own photos as soon as available.
+ * Current photos are FREE STOCK ILLUSTRATIONS (CC0 / public domain, via
+ * Openverse: StockSnap and rawpixel), never presented as ARCHI-DESIGN's own
+ * projects: every photo carries a small « Illustration » tag and the portfolio
+ * keeps its own (real or « Exemple ») visuals. Credits are listed on the
+ * « Mentions légales » page. Replace them with the company's photos as soon
+ * as possible (same file name in public/images/).
  *
- * `available: false` → the slot renders a designed placeholder.
- * Generation (Higgsfield, GPT Image 2.6, quality high, 2K): run the prompts
- * below, save each result as public/images/<key>.jpg, then set available: true.
+ * `available: false` renders a designed placeholder instead.
  */
 
 export type ImageKey =
@@ -27,108 +27,56 @@ export type ImageKey =
   | "kitchen"
   | "plans"
   | "materials"
-  | "courtyard";
+  | "courtyard"
+  | "product-paint"
+  | "product-brushes"
+  | "product-safety"
+  | "product-tools"
+  | "product-masonry"
+  | "product-drill"
+  | "product-ink"
+  | "product-colors"
+  | "course-architecture"
+  | "course-painting"
+  | "course-graphics"
+  | "course-business";
 
-const STYLE =
-  "Photorealistic architectural photography, natural light, shot on a full-frame camera, 35mm lens, soft shadows, warm and livable atmosphere, West African contemporary design, Guinea, no text, no logos, no watermark";
+type Credit = { creator: string | null; source: "StockSnap" | "rawpixel"; license: "CC0"; page: string };
 
-export const imagery: Record<ImageKey, { alt: string; ratio: string; prompt: string; available: boolean }> = {
-  hero: {
-    alt: "Villa contemporaine aux volumes clairs, brise-soleil en bois et jardin tropical au soleil couchant",
-    ratio: "16:9",
-    prompt: `A contemporary two-storey villa in coastal Guinea at golden hour, lime-washed white walls, deep roof overhangs, wooden brise-soleil, terracotta laterite stone base, lush tropical garden with palms and bougainvillea, warm sky, calm and inviting. ${STYLE}`,
-    available: false,
-  },
-  "pole-architecture": {
-    alt: "Façade d’un bâtiment résidentiel contemporain avec protections solaires et végétation",
-    ratio: "4:5",
-    prompt: `Close view of a modern residential building facade with vertical wooden sun shades, cross-ventilated openings, plants on balconies, bright tropical daylight. ${STYLE}`,
-    available: false,
-  },
-  "pole-graphisme": {
-    alt: "Atelier d’impression lumineux : imprimante grand format, écrans de sérigraphie et affiches colorées",
-    ratio: "4:5",
-    prompt: `A bright, tidy print and screen-printing workshop, large-format printer, silkscreen frames, colorful posters and fabric drying on racks, daylight from high windows, no people. ${STYLE}`,
-    available: false,
-  },
-  "pole-commerce": {
-    alt: "Magasin de peintures et matériaux bien rangé, pots de peinture et outillage",
-    ratio: "4:5",
-    prompt: `A clean, well-organized paint and building materials store, shelves of paint cans in a soft color gradient, brushes and rollers, tools neatly displayed, warm light, no people, no brand names. ${STYLE}`,
-    available: false,
-  },
-  "pole-formation": {
-    alt: "Salle de formation avec plans d’architecture, maquette et ordinateurs portables",
-    ratio: "4:5",
-    prompt: `A daylight training studio: large table with architectural plans, a white scale model, laptops showing 3D CAD drawings, hands of anonymous students pointing at a plan (no faces). ${STYLE}`,
-    available: false,
-  },
-  "pole-solutions": {
-    alt: "Salon chaleureux aménagé : mobilier en bois, textiles naturels et plantes",
-    ratio: "4:5",
-    prompt: `A finished warm living room interior, custom wooden furniture, linen sofa, woven textiles inspired by West African patterns, terracotta and sand tones, indoor plants, afternoon sun. ${STYLE}`,
-    available: false,
-  },
-  living: {
-    alt: "Grand séjour lumineux ouvert sur une terrasse ombragée",
-    ratio: "3:2",
-    prompt: `A spacious open-plan living room opening onto a shaded terrace, high ceilings, ceiling fans, polished concrete floor, wooden furniture, sheer curtains moving in the breeze, tropical garden view. ${STYLE}`,
-    available: false,
-  },
-  construction: {
-    alt: "Chantier d’un bâtiment en béton, échafaudages, ouvriers vus de dos avec casques",
-    ratio: "3:2",
-    prompt: `A well-organized construction site of a two-storey concrete building, scaffolding, workers seen from behind wearing helmets and safety vests, clear sky. ${STYLE}`,
-    available: false,
-  },
-  painting: {
-    alt: "Rouleau de peinture appliquant une teinte chaude sur un mur, nuancier posé à côté",
-    ratio: "3:2",
-    prompt: `Close-up of a paint roller applying a warm sand color on a smooth wall, color swatch fan and paint tray nearby, masking tape, soft daylight, hands only. ${STYLE}`,
-    available: false,
-  },
-  furniture: {
-    alt: "Atelier de menuiserie : meuble sur mesure en bois clair et détails d’assemblage",
-    ratio: "3:2",
-    prompt: `A carpentry workshop with a custom light-wood cabinet being finished, joinery details, wood shavings, tools on a workbench, warm light. ${STYLE}`,
-    available: false,
-  },
-  calligraphy: {
-    alt: "Œuvre calligraphique à l’encre sur papier, pinceau et encrier",
-    ratio: "3:2",
-    prompt: `An elegant ink calligraphy artwork on textured paper, a brush and an ink pot on a wooden desk, soft side light, artistic still life. ${STYLE}`,
-    available: false,
-  },
-  office: {
-    alt: "Accueil de bureaux contemporains avec banque d’accueil en bois",
-    ratio: "3:2",
-    prompt: `A contemporary office reception with a custom wooden reception desk, acoustic panels, plants, framed graphic artworks, bright and welcoming, no people. ${STYLE}`,
-    available: false,
-  },
-  kitchen: {
-    alt: "Cuisine moderne aux façades bois et plan de travail clair",
-    ratio: "3:2",
-    prompt: `A modern kitchen with wooden cabinet fronts, light stone worktop, open shelves with ceramics, window to a tropical garden, morning light. ${STYLE}`,
-    available: false,
-  },
-  plans: {
-    alt: "Plans d’architecture, maquette blanche et outils de dessin sur une table",
-    ratio: "3:2",
-    prompt: `Architectural plans spread on a large table, a white architectural scale model, pencils, scale ruler, coffee cup, top-down three-quarter view, daylight. ${STYLE}`,
-    available: false,
-  },
-  materials: {
-    alt: "Échantillons de matériaux : pierre latéritique, bois, enduits et textiles",
-    ratio: "4:5",
-    prompt: `A curated material board: laterite stone sample, light wood, lime plaster swatches in sand and terracotta tones, linen fabric, arranged on a table, soft daylight. ${STYLE}`,
-    available: false,
-  },
-  courtyard: {
-    alt: "Patio ombragé avec végétation et jeux de lumière",
-    ratio: "16:9",
-    prompt: `A shaded inner courtyard of a contemporary house, dappled light through a pergola, plants, a wooden bench, terracotta tiles, calm evening atmosphere. ${STYLE}`,
-    available: false,
-  },
+type Entry = { alt: string; available: boolean; credit: Credit };
+
+const ss = (creator: string, page: string): Credit => ({ creator, source: "StockSnap", license: "CC0", page });
+const rp = (page: string): Credit => ({ creator: null, source: "rawpixel", license: "CC0", page });
+
+export const imagery: Record<ImageKey, Entry> = {
+  hero: { alt: "Maison contemporaine aux volumes blancs, terrasse et piscine", available: true, credit: rp("https://www.rawpixel.com/image/5907779") },
+  "pole-architecture": { alt: "Façade contemporaine en brique sombre avec jardin minéral", available: true, credit: rp("https://www.rawpixel.com/image/6043060") },
+  "pole-graphisme": { alt: "Imprimante grand format imprimant une bâche", available: true, credit: rp("https://www.rawpixel.com/image/6033229") },
+  "pole-commerce": { alt: "Pinceaux de peintre posés sur un bac", available: true, credit: ss("Peter Belch", "https://stocksnap.io/photo/paintbrushes-painting-AVNL5CTD26") },
+  "pole-formation": { alt: "Mains traçant un plan au feutre sur une table à dessin", available: true, credit: rp("https://www.rawpixel.com/image/5924485") },
+  "pole-solutions": { alt: "Séjour lumineux et épuré avec canapé et plantes", available: true, credit: rp("https://www.rawpixel.com/image/5926843") },
+  living: { alt: "Salon chaleureux avec fauteuils jaunes et plantes", available: true, credit: ss("Dan Gold", "https://stocksnap.io/photo/living-room-BI0P6D3WL9") },
+  construction: { alt: "Conducteur de travaux vu de dos devant une maison en chantier", available: true, credit: ss("Michal Jarmoluk", "https://stocksnap.io/photo/construction-builder-A5Q1BUP3OF") },
+  painting: { alt: "Outils de peinture préparés : rouleaux, pinceaux et ruban de masquage", available: true, credit: rp("https://www.rawpixel.com/image/6019459") },
+  furniture: { alt: "Mains rabotant une pièce de bois", available: true, credit: rp("https://www.rawpixel.com/image/6021928") },
+  calligraphy: { alt: "Main traçant une calligraphie au pinceau", available: true, credit: rp("https://www.rawpixel.com/image/6040571") },
+  office: { alt: "Salle de réunion lumineuse aux grandes baies vitrées", available: true, credit: ss("Benjamin Child", "https://stocksnap.io/photo/office-work-FSU5SG0X4U") },
+  kitchen: { alt: "Cuisine baignée de lumière, plan de travail clair", available: true, credit: ss("Jordan Sanchez", "https://stocksnap.io/photo/kitchen-stove-T79SNT9MGV") },
+  plans: { alt: "Plan d’architecture, règle et feutre", available: true, credit: rp("https://www.rawpixel.com/image/5913068") },
+  materials: { alt: "Planches de bois aux teintes chaudes", available: true, credit: ss("Matt Bango", "https://stocksnap.io/photo/wood-texture-BJWPE8ABOZ") },
+  courtyard: { alt: "Salon d’extérieur ombragé sous une pergola", available: true, credit: ss("World Travel Adventures", "https://stocksnap.io/photo/furniture-patio-U9WC0VGYWB") },
+  "product-paint": { alt: "Quatre pots de peinture ouverts vus de dessus", available: true, credit: ss("Sarah Pflug", "https://stocksnap.io/photo/paint-can-QLGZGI5CHV") },
+  "product-brushes": { alt: "Rouleau, pinceaux et ruban de masquage", available: true, credit: rp("https://www.rawpixel.com/image/5904917") },
+  "product-safety": { alt: "Casque, gants, lunettes et bouchons de protection", available: true, credit: ss("The World is a Stage", "https://stocksnap.io/photo/construction-tools-ZEYJ3YBEGP") },
+  "product-tools": { alt: "Niveau à bulle et forets sur un établi", available: true, credit: ss("Leeroy", "https://stocksnap.io/photo/tools-level-0AD8F7B5B6") },
+  "product-masonry": { alt: "Massette, burin et gants de maçon sur un plan de travail", available: true, credit: ss("The World is a Stage", "https://stocksnap.io/photo/construction-tools-EJZBX7UMTV") },
+  "product-drill": { alt: "Perceuse en action sur une planche", available: true, credit: ss("Thijs van der Weide", "https://stocksnap.io/photo/craftsman-drill-L8IBQZYEAL") },
+  "product-ink": { alt: "Encres colorées se diffusant dans l’eau", available: true, credit: ss("Bango Renders", "https://stocksnap.io/photo/color-ink-XZRMQHLJBC") },
+  "product-colors": { alt: "Nuancier de couleurs déployé en éventail", available: true, credit: ss("Tim Sullivan", "https://stocksnap.io/photo/color-swatches-VYSZEM4UWE") },
+  "course-architecture": { alt: "Mains sur un ordinateur portable affichant un plan, plans imprimés à côté", available: true, credit: ss("energepic.com", "https://stocksnap.io/photo/office-work-42H3JH8QI5") },
+  "course-painting": { alt: "Peintre en salopette devant un mur rayé jaune", available: true, credit: ss("Michal Jarmoluk", "https://stocksnap.io/photo/guy-man-Q67DPDQSC1") },
+  "course-graphics": { alt: "Graphiste retouchant une image sur un grand écran", available: true, credit: rp("https://www.rawpixel.com/image/5912545") },
+  "course-business": { alt: "Équipe travaillant autour d’une table avec carnets et ordinateurs", available: true, credit: ss("Startup Stock Photos", "https://stocksnap.io/photo/team-meeting-VQXYE2ZEHC") },
 };
 
 export function imageSrc(key: ImageKey) {
@@ -153,16 +101,16 @@ const serviceImages: Record<string, ImageKey> = {
   "conception-mobilier": "furniture",
   "impression-numerique": "pole-graphisme",
   calligraphie: "calligraphy",
-  serigraphie: "pole-graphisme",
-  cachets: "pole-graphisme",
+  serigraphie: "product-ink",
+  cachets: "product-colors",
   "dessin-art": "calligraphy",
-  "peinture-decoration": "painting",
-  "materiels-construction": "pole-commerce",
-  "materiels-impression": "pole-commerce",
-  "formation-architecture": "pole-formation",
-  "formation-peinture": "painting",
-  "formation-arts-graphiques": "calligraphy",
-  "formation-entrepreneuriat": "office",
+  "peinture-decoration": "product-paint",
+  "materiels-construction": "product-tools",
+  "materiels-impression": "product-colors",
+  "formation-architecture": "course-architecture",
+  "formation-peinture": "course-painting",
+  "formation-arts-graphiques": "course-graphics",
+  "formation-entrepreneuriat": "course-business",
   "projet-cle-en-main": "hero",
   "amenagement-commercial": "office",
   "renovation-complete": "kitchen",
@@ -171,3 +119,8 @@ const serviceImages: Record<string, ImageKey> = {
 export function serviceImage(poleSlug: string, serviceSlug: string): ImageKey {
   return serviceImages[serviceSlug] ?? poleImage[poleSlug] ?? "living";
 }
+
+/**
+ * Prompts kept for a later AI-generated replacement (Higgsfield, GPT Image
+ * 2.6, high, 2K): see git history of this file for the full list.
+ */

@@ -293,4 +293,43 @@ CREATE TABLE notifications (
 );
 `,
   },
+  {
+    id: "002_shop_trainings",
+    sql: /* sql */ `
+-- ---------------------------------------------------------------- boutique
+ALTER TABLE products ADD COLUMN unit text;
+ALTER TABLE products ADD COLUMN featured boolean NOT NULL DEFAULT false;
+ALTER TABLE products ADD COLUMN sort_order integer NOT NULL DEFAULT 0;
+
+INSERT INTO product_categories (slug, title, sort_order) VALUES
+  ('peinture-decoration', 'Peinture et décoration', 1),
+  ('materiels-construction', 'Matériels de construction', 2),
+  ('materiels-impression', 'Matériels d’impression', 3)
+ON CONFLICT (slug) DO NOTHING;
+
+ALTER TABLE orders ADD COLUMN delivery_mode text NOT NULL DEFAULT 'retrait' CHECK (delivery_mode IN ('retrait','livraison'));
+ALTER TABLE orders ADD COLUMN address text;
+ALTER TABLE orders ADD COLUMN city text;
+ALTER TABLE orders ADD COLUMN notes text;
+ALTER TABLE orders ADD COLUMN is_demo boolean NOT NULL DEFAULT false;
+ALTER TABLE order_items ADD COLUMN product_slug text;
+CREATE INDEX orders_status_idx ON orders (status, created_at DESC);
+
+-- ---------------------------------------------------------------- formations
+ALTER TABLE trainings ADD COLUMN level text;
+ALTER TABLE trainings ADD COLUMN format text;
+ALTER TABLE trainings ADD COLUMN audience text;
+ALTER TABLE trainings ADD COLUMN image_url text;
+ALTER TABLE trainings ADD COLUMN outcomes jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE trainings ADD COLUMN requirements jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE trainings ADD COLUMN sort_order integer NOT NULL DEFAULT 0;
+
+ALTER TABLE training_sessions ADD COLUMN schedule text;
+ALTER TABLE training_sessions ADD COLUMN created_at timestamptz NOT NULL DEFAULT now();
+
+ALTER TABLE enrollments ADD COLUMN training_slug text;
+ALTER TABLE enrollments ADD COLUMN message text;
+CREATE INDEX enrollments_status_idx ON enrollments (status, created_at DESC);
+`,
+  },
 ];

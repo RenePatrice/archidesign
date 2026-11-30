@@ -56,7 +56,7 @@ async function upsert(table: string, id: string | null, data: Record<string, unk
   }
 }
 
-export const sqlRepo: Repo = {
+export const sqlRepo: Omit<Repo, keyof typeof import("./sql-commerce").commerceRepo> = {
   // ------------------------------------------------------------ public
   async publishedProjects() {
     return q<ProjectRow>(`SELECT * FROM projects WHERE published ORDER BY featured DESC, sort_order, created_at DESC`);

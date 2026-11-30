@@ -9,6 +9,7 @@ import { poles } from "@/content/poles";
 import { cn } from "@/lib/utils";
 import { buttonClass } from "@/components/ui/button";
 import { Logo } from "./logo";
+import { CartButton } from "@/components/shop/cart-ui";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -86,7 +87,8 @@ export function Header() {
           </ul>
         </nav>
 
-        <div className="relative z-[55] flex items-center gap-2">
+        <div className="relative z-[55] flex items-center gap-1.5 sm:gap-2">
+          {open ? null : <CartButton light={overPhoto} />}
           <Link href="/devis" className={buttonClass("accent", "sm", open ? "hidden" : "px-4 sm:px-5")}>
             <span className="sm:hidden">Devis</span>
             <span className="hidden sm:inline">Demander un devis</span>

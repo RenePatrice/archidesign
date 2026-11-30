@@ -85,3 +85,39 @@ export const trackingSchema = z.object({
 export type ActionResult<T = null> =
   | { ok: true; data: T }
   | { ok: false; error: string; fieldErrors?: Record<string, string[] | undefined> };
+
+// ------------------------------------------------------------------ boutique
+export const orderSchema = z
+  .object({
+    items: z
+      .array(z.object({ slug: z.string().trim().min(1).max(120), qty: z.number().int().min(1).max(99) }))
+      .min(1, "Votre panier est vide.")
+      .max(50),
+    fullName: z.string().trim().min(2, "Indiquez votre nom.").max(120),
+    email: z.email("Adresse e-mail invalide.").max(200),
+    phone,
+    deliveryMode: z.enum(["retrait", "livraison"]),
+    address: optionalText(300),
+    city: optionalText(120),
+    notes: optionalText(1000),
+    paymentMethod: z.enum(["a_la_livraison"]),
+  })
+  .superRefine((v, ctx) => {
+    if (v.deliveryMode === "livraison" && v.address.length < 5) ctx.addIssue({ code: "custom", path: ["address"], message: "Indiquez l’adresse de livraison." });
+    if (v.deliveryMode === "livraison" && v.city.length < 2) ctx.addIssue({ code: "custom", path: ["city"], message: "Indiquez la ville ou le quartier." });
+  });
+
+export type OrderInput = z.input<typeof orderSchema>;
+
+// ------------------------------------------------------------------ formations
+export const enrollmentSchema = z.object({
+  trainingSlug: z.string().trim().min(1).max(120),
+  sessionId: z.uuid().or(z.literal("")).optional().default(""),
+  fullName: z.string().trim().min(2, "Indiquez votre nom.").max(120),
+  email: z.email("Adresse e-mail invalide.").max(200),
+  phone,
+  message: optionalText(1000),
+  consent: z.literal(true, "Votre accord est nécessaire pour être recontacté."),
+});
+
+export type EnrollmentInput = z.input<typeof enrollmentSchema>;

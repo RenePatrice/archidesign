@@ -3,6 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import { site } from "@/content/site";
 import { Header } from "@/components/layout/header";
 import { Footer, WhatsAppFloat } from "@/components/layout/footer";
+import { CartDrawer } from "@/components/shop/cart-ui";
 import "../globals.css";
 
 const display = Fraunces({
@@ -54,6 +55,7 @@ export default function SiteRootLayout({ children }: LayoutProps<"/">) {
         </main>
         <Footer />
         <WhatsAppFloat />
+        <CartDrawer />
       </body>
     </html>
   );
