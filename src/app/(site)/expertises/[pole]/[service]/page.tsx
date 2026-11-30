@@ -63,7 +63,7 @@ async function ServiceContent({ params }: Pick<Props, "params">) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <PageHero
-        eyebrow={`Pôle ${pole.number} — ${pole.shortTitle}`}
+        eyebrow={pole.shortTitle}
         index={pole.number}
         title={service.title}
         intro={service.summary}
@@ -73,8 +73,12 @@ async function ServiceContent({ params }: Pick<Props, "params">) {
           { href: `/expertises/${pole.slug}/${service.slug}`, label: service.title },
         ]}
         illustration={service.illustration}
+        caption={`PL. ${pole.number}.${pole.services.indexOf(service) + 1} — ${service.title}`}
+        tone={pole.tone}
+        strip={service.methods.map((m) => ({ label: m.title, href: "#methode-title" }))}
+        stripLabel="Notre méthode"
       >
-        <LinkButton href={devisHref} size="lg">
+        <LinkButton href={devisHref} size="lg" variant={pole.tone === "terracotta" ? "dark" : "primary"}>
           Demander un devis
         </LinkButton>
       </PageHero>
@@ -124,7 +128,7 @@ async function ServiceContent({ params }: Pick<Props, "params">) {
       </Section>
 
       <Section labelledBy="methode-title">
-        <SectionHeader index="03" eyebrow="Méthode" id="methode-title" title="Comment nous travaillons." />
+        <SectionHeader index="03" eyebrow="Méthode" id="methode-title" className="scroll-mt-28" title="Comment nous travaillons." />
         <ol className="relative grid gap-10 md:grid-cols-4 md:gap-8">
           <span aria-hidden className="absolute left-0 right-0 top-[1.15rem] hidden h-px bg-charbon/15 md:block" />
           {service.methods.map((m, i) => (

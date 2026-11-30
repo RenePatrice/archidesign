@@ -61,8 +61,8 @@ export type Pole = {
   /** dedicated features listed in the spec for this pôle */
   features: string[];
   illustration: IllustrationKey;
-  /** accent used on the pôle pages */
-  accent: "terracotta" | "olive" | "sable" | "charbon";
+  /** colour universe of the pôle pages (cahier des charges §6 « univers par pôle ») */
+  tone: "light" | "terracotta" | "sable" | "olive" | "dark";
   services: Service[];
 };
 
@@ -84,7 +84,7 @@ export const poles: Pole[] = [
       "Consultation de projet",
     ],
     illustration: "axonometric",
-    accent: "terracotta",
+    tone: "light",
     services: [
       {
         slug: "conception-architecturale",
@@ -292,7 +292,7 @@ export const poles: Pole[] = [
       "Demande de devis",
     ],
     illustration: "print",
-    accent: "olive",
+    tone: "terracotta",
     services: [
       {
         slug: "impression-numerique",
@@ -465,7 +465,7 @@ export const poles: Pole[] = [
       "Commande en ligne (bientôt)",
     ],
     illustration: "products",
-    accent: "sable",
+    tone: "sable",
     services: [
       {
         slug: "peinture-decoration",
@@ -568,7 +568,7 @@ export const poles: Pole[] = [
       "Calendrier (à venir)",
     ],
     illustration: "learning",
-    accent: "olive",
+    tone: "olive",
     services: [
       {
         slug: "formation-architecture",
@@ -701,7 +701,7 @@ export const poles: Pole[] = [
       "Demande de devis globale",
     ],
     illustration: "chain",
-    accent: "charbon",
+    tone: "dark",
     services: [
       {
         slug: "projet-cle-en-main",

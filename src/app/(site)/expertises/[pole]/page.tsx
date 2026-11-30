@@ -45,7 +45,7 @@ async function PoleContent({ params }: Pick<PageProps<"/expertises/[pole]">, "pa
   return (
     <>
       <PageHero
-        eyebrow={`Pôle ${pole.number}`}
+        eyebrow="Pôle d’expertise"
         index={pole.number}
         title={pole.title}
         intro={pole.intro}
@@ -54,9 +54,12 @@ async function PoleContent({ params }: Pick<PageProps<"/expertises/[pole]">, "pa
           { href: `/expertises/${pole.slug}`, label: pole.shortTitle },
         ]}
         illustration={pole.illustration}
-        tone={integrated ? "dark" : "light"}
+        caption={`PL. ${pole.number} — ${pole.shortTitle}`}
+        tone={pole.tone}
+        strip={pole.services.map((s) => ({ label: s.title, href: `/expertises/${pole.slug}/${s.slug}` }))}
+        stripLabel={`Prestations — ${pole.shortTitle}`}
       >
-        <LinkButton href={`/devis?pole=${pole.slug}`} size="lg">
+        <LinkButton href={`/devis?pole=${pole.slug}`} size="lg" variant={pole.tone === "terracotta" ? "dark" : "primary"}>
           Demander un devis
         </LinkButton>
       </PageHero>

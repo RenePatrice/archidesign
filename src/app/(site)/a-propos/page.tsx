@@ -27,6 +27,16 @@ export default function AboutPage() {
         intro="ARCHI-DESIGN GUINÉE SARL est une entreprise multidisciplinaire active dans l’architecture, le BTP, l’aménagement intérieur, les métiers artistiques et graphiques, les prestations de services, la formation professionnelle et le commerce général."
         crumbs={[{ href: "/a-propos", label: "À propos" }]}
         illustration="facade"
+        caption="PL. — Élévation"
+        strip={[
+          { label: "Présentation", href: "#presentation-title" },
+          { label: "Vision & mission", href: "#vision-title" },
+          { label: "Valeurs", href: "#valeurs-title" },
+          { label: "Objectifs", href: "#axes-title" },
+          { label: "Équipe", href: "#equipe-title" },
+          { label: "Engagements", href: "#engagements-title" },
+        ]}
+        stripLabel="Sur cette page"
       />
 
       <Section labelledBy="presentation-title">

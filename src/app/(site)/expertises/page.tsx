@@ -24,6 +24,9 @@ export default function ExpertisesPage() {
         intro="Chaque pôle dispose de ses prestations, de ses méthodes et de ses équipes. Ensemble, ils permettent d’accompagner un projet de l’idée à la livraison."
         crumbs={[{ href: "/expertises", label: "Nos expertises" }]}
         illustration="chain"
+        caption="PL. 00 — Chaîne de valeur"
+        strip={poles.map((p) => ({ label: p.shortTitle, href: `#${p.slug}` }))}
+        stripLabel="Les cinq pôles"
       />
       <section aria-label="Pôles d’activité" className="bg-ivoire pb-24 md:pb-32">
         <div className="container-archi">
@@ -31,8 +34,9 @@ export default function ExpertisesPage() {
             {poles.map((p, i) => {
               const dark = i % 2 === 1;
               return (
-                <Reveal as="li" key={p.slug}>
+                <Reveal as="li" key={p.slug} className="scroll-mt-28">
                   <article
+                    id={p.slug}
                     className={cn(
                       "grid-editorial gap-y-8 p-6 md:p-12",
                       dark ? "blueprint-dark bg-charbon text-ivoire" : "bg-ivoire-deep",

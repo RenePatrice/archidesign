@@ -10,7 +10,7 @@ import { NewsCard } from "@/components/site/cards";
 import { RichText } from "@/components/site/rich-text";
 import { CtaBand } from "@/components/site/cta-band";
 import { Section, SectionHeader } from "@/components/ui/section";
-import { formatDate } from "@/lib/utils";
+import { formatDate, readingTime } from "@/lib/utils";
 
 type Props = PageProps<"/actualites/[slug]">;
 
@@ -75,6 +75,8 @@ async function PostContent({ params }: Pick<Props, "params">) {
               <span className="eyebrow text-terracotta">{newsCategoryLabel(post.category)}</span>
               <span aria-hidden>·</span>
               <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+              <span aria-hidden>·</span>
+              <span>{readingTime(post.body)} min de lecture</span>
             </p>
             <h1 className="mt-6 text-title">{post.title}</h1>
             <p className="mt-6 text-xl leading-relaxed text-charbon-soft">{post.excerpt}</p>

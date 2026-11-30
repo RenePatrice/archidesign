@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomInt } from "node:crypto";
 import { headers } from "next/headers";
 import { getServiceClient } from "@/lib/supabase/service";
+import { COMBINING_MARKS } from "@/lib/utils";
 
 /** Anonymised client fingerprint (never stored in clear). */
 export async function clientKey() {
@@ -56,7 +57,7 @@ export function safeFileName(name: string) {
   const ext = dot > 0 ? name.slice(dot + 1).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) : "";
   const base = (dot > 0 ? name.slice(0, dot) : name)
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(COMBINING_MARKS, "")
     .replace(/[^a-zA-Z0-9-_]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 60) || "fichier";

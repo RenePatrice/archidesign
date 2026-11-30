@@ -29,6 +29,10 @@ export default function BoutiquePage() {
         intro="Des produits sélectionnés par des professionnels qui les utilisent sur leurs propres chantiers et ateliers. La commande en ligne arrive bientôt : en attendant, demandez un devis, nous vous répondons avec les disponibilités."
         crumbs={[{ href: "/boutique", label: "Boutique" }]}
         illustration="products"
+        caption="PL. 03 — Commerce général"
+        tone="sable"
+        strip={shopCategories.map((c) => ({ label: c.title, href: `#${c.slug}` }))}
+        stripLabel="Catégories"
       >
         <LinkButton href="/devis?pole=commerce-general" size="lg">
           Demander un devis produits
@@ -44,7 +48,7 @@ export default function BoutiquePage() {
         />
         <ul className="grid gap-8 md:grid-cols-3">
           {shopCategories.map((c) => (
-            <li key={c.slug} className="flex flex-col bg-ivoire-deep">
+            <li key={c.slug} id={c.slug} className="flex scroll-mt-28 flex-col bg-ivoire-deep">
               <div className="blueprint flex aspect-[4/3] items-center justify-center">
                 <Illustration name={visuals[c.slug] ?? "products"} className="w-3/4 text-charbon/60" />
               </div>

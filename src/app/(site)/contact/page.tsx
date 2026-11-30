@@ -26,6 +26,8 @@ export default function ContactPage() {
         title="Parlons de votre projet."
         intro="Une question, un besoin, un projet ? Écrivez-nous, ou passez directement par la demande de devis pour un traitement plus rapide."
         crumbs={[{ href: "/contact", label: "Contact" }]}
+        illustration="plan"
+        caption="PL. — Plan"
       >
         <LinkButton href="/devis" size="lg">
           Demander un devis

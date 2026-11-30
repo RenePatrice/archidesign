@@ -29,15 +29,23 @@ export function formatDateTime(value: string | Date) {
   return dateTimeFmt.format(typeof value === "string" ? new Date(value) : value);
 }
 
+/** Unicode combining diacritical marks (U+0300–U+036F), stripped after NFD normalisation. */
+export const COMBINING_MARKS = new RegExp(`[${String.fromCharCode(0x300)}-${String.fromCharCode(0x36f)}]`, "g");
+
 /** "Prénom Nom" → "prenom-nom" */
 export function slugify(input: string) {
   return input
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(COMBINING_MARKS, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
+}
+
+/** Estimated reading time in minutes (~200 words per minute). */
+export function readingTime(text: string) {
+  return Math.max(1, Math.round(text.trim().split(/\s+/).length / 200));
 }
 
 /** Two-digit index used for editorial numbering ("01", "02"…). */

@@ -22,6 +22,7 @@ export default async function RealisationsPage() {
         intro="Architecture, construction, intérieurs, peinture, mobilier et arts graphiques : chaque étude de cas présente le contexte, les étapes et le résultat."
         crumbs={[{ href: "/realisations", label: "Réalisations" }]}
         illustration="axonometric"
+        caption="PL. — Axonométrie"
       />
       <section aria-label="Liste des réalisations" className="bg-ivoire pb-24 md:pb-32">
         <div className="container-archi">

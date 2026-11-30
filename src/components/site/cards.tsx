@@ -8,7 +8,7 @@ import type { NewsPost } from "@/content/news";
 import { newsCategoryLabel } from "@/content/news";
 import { Illustration } from "@/components/illustrations";
 import { DemoBadge } from "@/components/ui/section";
-import { cn, formatDate } from "@/lib/utils";
+import { cn, formatDate, readingTime } from "@/lib/utils";
 
 export function ServiceCard({ pole, service, index }: { pole: Pole; service: Service; index: number }) {
   return (
@@ -78,6 +78,8 @@ export function NewsCard({ post, headingLevel = 3 }: { post: NewsPost; headingLe
         <span className="eyebrow text-terracotta">{newsCategoryLabel(post.category)}</span>
         <span aria-hidden>·</span>
         <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+        <span aria-hidden>·</span>
+        <span>{readingTime(post.body)} min</span>
       </div>
       <H className="mt-4 text-2xl leading-tight transition-colors group-hover:text-terracotta-deep">{post.title}</H>
       <p className="mt-3 text-sm leading-relaxed text-charbon-soft">{post.excerpt}</p>

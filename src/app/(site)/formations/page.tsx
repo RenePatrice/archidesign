@@ -25,6 +25,10 @@ export default function FormationsPage() {
         intro="Architecture et outils numériques, peinture, arts graphiques et entrepreneuriat : des parcours ancrés dans la pratique professionnelle. Le calendrier des sessions sera publié prochainement ; préinscrivez-vous pour être informé en priorité."
         crumbs={[{ href: "/formations", label: "Formations" }]}
         illustration="learning"
+        caption="PL. 04 — Parcours"
+        tone="olive"
+        strip={trainings.map((t) => ({ label: t.title, href: `#${t.slug}` }))}
+        stripLabel="Parcours de formation"
       />
 
       <Section labelledBy="catalogue-title">

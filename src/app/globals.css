@@ -44,6 +44,10 @@
     text-rendering: optimizeLegibility;
     overflow-x: clip;
   }
+  /* in-page anchors land below the sticky header */
+  [id] {
+    scroll-margin-top: 6.5rem;
+  }
   ::selection {
     background: var(--color-terracotta);
     color: var(--color-ivoire);
@@ -257,4 +261,21 @@
 }
 .bg-terracotta {
   --paper: var(--color-terracotta);
+}
+
+/* large outlined figure behind interior heroes */
+.hero-outline {
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px currentColor;
+  opacity: 0.16;
+}
+.bg-terracotta-deep {
+  --paper: var(--color-terracotta-deep);
+}
+.bg-olive-deep {
+  --paper: var(--color-olive-deep);
+}
+/* terracotta details would vanish on the warm/olive universes: switch to sable */
+:is(.bg-terracotta-deep, .bg-olive-deep) .text-terracotta {
+  color: var(--color-sable);
 }

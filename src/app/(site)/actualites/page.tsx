@@ -20,7 +20,8 @@ export default async function ActualitesPage() {
         title="Le journal"
         intro="Conseils d’architecture, tendances design, peinture, innovations BTP et actualités de l’entreprise."
         crumbs={[{ href: "/actualites", label: "Actualités" }]}
-        illustration="learning"
+        illustration="print"
+        caption="PL. — Le journal"
       />
       <section aria-label="Articles" className="bg-ivoire pb-24 md:pb-32">
         <div className="container-archi">
