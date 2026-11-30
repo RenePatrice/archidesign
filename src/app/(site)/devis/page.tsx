@@ -25,21 +25,21 @@ export default function DevisPage({ searchParams }: PageProps<"/devis">) {
             <p className="mt-6 leading-relaxed text-charbon-soft">
               Quatre étapes, quelques minutes. Votre demande est enregistrée immédiatement et vous recevez un numéro de suivi.
             </p>
-            <ul className="mt-10 space-y-5 text-sm">
+            <ul className="mt-10 hidden space-y-5 text-sm md:block">
               <li className="flex gap-3">
                 <FileText aria-hidden className="size-5 shrink-0 text-terracotta" />
                 Joignez plans, photos ou fichiers à imprimer.
               </li>
               <li className="flex gap-3">
                 <Clock aria-hidden className="size-5 shrink-0 text-terracotta" />
-                Suivez l’avancement avec votre numéro AD-AAAA-XXXXXX.
+                Suivez l’avancement avec votre numéro <span className="whitespace-nowrap">AD-AAAA-XXXXXX</span>.
               </li>
               <li className="flex gap-3">
                 <ShieldCheck aria-hidden className="size-5 shrink-0 text-terracotta" />
                 Vos données servent uniquement à traiter votre demande.
               </li>
             </ul>
-            <div className="mt-10">
+            <div className="mt-6 md:mt-10">
               <TextLink href="/devis/suivi">Suivre une demande existante</TextLink>
             </div>
           </aside>

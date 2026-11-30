@@ -19,7 +19,8 @@ export type IllustrationKey =
   | "products"
   | "tools"
   | "learning"
-  | "chain";
+  | "chain"
+  | "climate";
 
 export type ProjectCategory =
   | "architecture"

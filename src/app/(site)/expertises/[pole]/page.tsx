@@ -103,9 +103,10 @@ async function PoleContent({ params }: Pick<PageProps<"/expertises/[pole]">, "pa
               {pole.tagline}
             </h2>
           </div>
-          <ul className="col-span-4 grid gap-px self-end bg-charbon/10 sm:grid-cols-2 md:col-span-6 md:col-start-7">
+          <ul className="col-span-4 grid self-end border-t border-charbon/15 sm:grid-cols-2 sm:gap-x-8 md:col-span-6 md:col-start-7">
             {pole.features.map((f) => (
-              <li key={f} className="bg-blanc p-5 text-sm font-semibold">
+              <li key={f} className="flex items-center gap-3 border-b border-charbon/15 py-4 text-sm font-semibold">
+                <span aria-hidden className="size-1.5 shrink-0 bg-terracotta" />
                 {f}
               </li>
             ))}

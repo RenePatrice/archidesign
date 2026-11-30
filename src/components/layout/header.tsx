@@ -83,8 +83,9 @@ export function Header() {
         </nav>
 
         <div className="relative z-[55] flex items-center gap-3">
-          <Link href="/devis" className={buttonClass("primary", "sm", "hidden sm:inline-flex")}>
-            Demander un devis
+          <Link href="/devis" className={buttonClass("primary", "sm", open ? "hidden" : "px-3 sm:px-4")}>
+            <span className="sm:hidden">Devis</span>
+            <span className="hidden sm:inline">Demander un devis</span>
           </Link>
           <button
             type="button"

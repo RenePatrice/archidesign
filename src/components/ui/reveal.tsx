@@ -1,35 +1,21 @@
-"use client";
-
-import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
-/** Restrained fade/rise on first view. Disabled with prefers-reduced-motion. */
+/**
+ * Restrained rise-in on scroll, CSS only (scroll-driven animation, see
+ * `.reveal` in globals.css). Content is always visible without JavaScript,
+ * in browsers without `animation-timeline`, and with prefers-reduced-motion.
+ */
 export function Reveal({
   children,
-  delay = 0,
   className,
-  as = "div",
+  as: Tag = "div",
 }: {
   children: ReactNode;
-  delay?: number;
   className?: string;
+  /** kept for API compatibility; scroll timelines make per-item delays unnecessary */
+  delay?: number;
   as?: "div" | "li" | "article";
 }) {
-  const reduce = useReducedMotion();
-  const Comp = motion[as];
-  if (reduce) {
-    const Static = as;
-    return <Static className={className}>{children}</Static>;
-  }
-  return (
-    <Comp
-      className={className}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </Comp>
-  );
+  return <Tag className={cn("reveal", className)}>{children}</Tag>;
 }

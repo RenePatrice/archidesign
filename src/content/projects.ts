@@ -49,7 +49,7 @@ const demoNote =
 export const demoProjects: Project[] = [
   {
     slug: "exemple-villa-bioclimatique",
-    title: "Villa bioclimatique — étude type",
+    title: "Villa bioclimatique",
     category: "architecture",
     location: null,
     year: null,
@@ -72,7 +72,7 @@ export const demoProjects: Project[] = [
   },
   {
     slug: "exemple-renovation-facade",
-    title: "Rénovation de façade — étude type",
+    title: "Rénovation de façade",
     category: "peinture",
     location: null,
     year: null,
@@ -94,7 +94,7 @@ export const demoProjects: Project[] = [
   },
   {
     slug: "exemple-bureaux-amenagement",
-    title: "Aménagement de bureaux — étude type",
+    title: "Aménagement de bureaux",
     category: "design-interieur",
     location: null,
     year: null,
@@ -116,7 +116,7 @@ export const demoProjects: Project[] = [
   },
   {
     slug: "exemple-mobilier-accueil",
-    title: "Banque d’accueil sur mesure — étude type",
+    title: "Banque d’accueil sur mesure",
     category: "mobilier",
     location: null,
     year: null,
@@ -137,7 +137,7 @@ export const demoProjects: Project[] = [
   },
   {
     slug: "exemple-campagne-impression",
-    title: "Supports d’événement — étude type",
+    title: "Supports d’événement",
     category: "impression",
     location: null,
     year: null,
@@ -158,7 +158,7 @@ export const demoProjects: Project[] = [
   },
   {
     slug: "exemple-calligraphie-murale",
-    title: "Calligraphie murale — étude type",
+    title: "Calligraphie murale",
     category: "calligraphie",
     location: null,
     year: null,

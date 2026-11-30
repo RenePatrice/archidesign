@@ -147,7 +147,7 @@ const drawings: Record<IllustrationKey, ReactNode> = {
     <>
       <rect x="60" y="70" width="180" height="200" />
       <rect x="80" y="50" width="180" height="200" />
-      <rect x="100" y="30" width="180" height="200" fill="var(--color-ivoire)" />
+      <rect x="100" y="30" width="180" height="200" fill="var(--paper, var(--color-ivoire))" />
       <line x1="120" y1="60" x2="250" y2="60" strokeWidth="3" />
       <line x1="120" y1="80" x2="220" y2="80" />
       <rect x="120" y="100" width="140" height="80" />
@@ -210,7 +210,7 @@ const drawings: Record<IllustrationKey, ReactNode> = {
       <line x1="120" y1="280" x2="180" y2="40" />
       <line x1="280" y1="280" x2="220" y2="40" />
       <line x1="200" y1="40" x2="200" y2="280" />
-      <rect x="110" y="60" width="180" height="150" fill="var(--color-ivoire)" />
+      <rect x="110" y="60" width="180" height="150" fill="var(--paper, var(--color-ivoire))" />
       <path d="M200 90 C175 90 170 120 175 140 C180 160 220 160 225 140 C230 120 225 90 200 90 Z" />
       <path d="M160 200 C165 170 235 170 240 200" />
       <A>
@@ -265,6 +265,37 @@ const drawings: Record<IllustrationKey, ReactNode> = {
         <line x1="270" y1="115" x2="270" y2="175" />
         <line x1="230" y1="145" x2="270" y2="145" />
         <circle cx="200" cy="40" r="10" />
+      </A>
+    </>
+  ),
+  climate: (
+    <>
+      {/* bioclimatic section: overhang shade, cross-ventilation, rain, vegetation */}
+      <line x1="20" y1="250" x2="380" y2="250" strokeWidth="2" />
+      <path d="M70 136 L330 150" strokeWidth="3" />
+      <line x1="110" y1="140" x2="110" y2="185" />
+      <line x1="110" y1="225" x2="110" y2="250" />
+      <line x1="290" y1="148" x2="290" y2="160" />
+      <line x1="290" y1="182" x2="290" y2="250" />
+      <line x1="110" y1="250" x2="290" y2="250" strokeWidth="3" />
+      <rect x="150" y="215" width="50" height="35" />
+      <line x1="230" y1="250" x2="230" y2="200" />
+      <line x1="215" y1="200" x2="245" y2="200" />
+      <circle cx="50" cy="205" r="24" />
+      <line x1="50" y1="229" x2="50" y2="250" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <line key={i} x1={40 + i * 14} y1={46 + (i % 2) * 10} x2={34 + i * 14} y2={62 + (i % 2) * 10} />
+      ))}
+      <A>
+        <circle cx="355" cy="45" r="13" />
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+          const a = (i * Math.PI) / 4;
+          return <line key={i} x1={355 + Math.cos(a) * 19} y1={45 + Math.sin(a) * 19} x2={355 + Math.cos(a) * 25} y2={45 + Math.sin(a) * 25} />;
+        })}
+        <line x1="340" y1="60" x2="330" y2="150" strokeDasharray="3 5" />
+        <line x1="330" y1="150" x2="300" y2="250" strokeDasharray="3 5" />
+        <path d="M66 205 C140 205 190 205 230 188 S275 171 315 170" strokeWidth="1.6" />
+        <path d="M305 163 L317 170 L305 177" strokeWidth="1.6" />
       </A>
     </>
   ),

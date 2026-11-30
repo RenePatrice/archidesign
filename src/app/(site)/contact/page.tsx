@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { site, whatsappLink } from "@/content/site";
 import { PageHero } from "@/components/site/page-hero";
 import { ContactForm } from "@/components/forms/contact-form";
@@ -93,6 +94,27 @@ export default function ContactPage() {
                 </li>
               ) : null}
             </ul>
+            <div className="mt-12 space-y-4">
+              <div className="bg-ivoire-deep p-6">
+                <p className="eyebrow text-terracotta">Un projet précis ?</p>
+                <p className="mt-3 text-sm leading-relaxed text-charbon-soft">
+                  La demande de devis guidée transmet directement votre besoin, vos plans et vos photos à l’équipe concernée, avec un
+                  numéro de suivi.
+                </p>
+                <Link href="/devis" className="mt-4 inline-flex items-center gap-2 border-b border-current pb-1 text-sm font-semibold hover:text-terracotta">
+                  Demander un devis <ArrowUpRight aria-hidden className="size-4" />
+                </Link>
+              </div>
+              <div className="border border-charbon/15 p-6">
+                <p className="eyebrow text-encre">Déjà une demande ?</p>
+                <p className="mt-3 text-sm leading-relaxed text-charbon-soft">
+                  Consultez son avancement avec votre numéro <span className="whitespace-nowrap">AD-AAAA-XXXXXX</span>.
+                </p>
+                <Link href="/devis/suivi" className="mt-4 inline-flex items-center gap-2 border-b border-current pb-1 text-sm font-semibold hover:text-terracotta">
+                  Suivre ma demande <ArrowUpRight aria-hidden className="size-4" />
+                </Link>
+              </div>
+            </div>
             {site.socials.length ? (
               <div className="mt-10">
                 <Eyebrow>Réseaux sociaux</Eyebrow>

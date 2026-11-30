@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 const visuals: Record<string, IllustrationKey> = {
   "peinture-decoration": "paint",
   "materiels-construction": "tools",
-  "materiels-impression": "products",
+  "materiels-impression": "print",
 };
 
 export default function BoutiquePage() {

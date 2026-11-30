@@ -13,8 +13,9 @@ export function Footer() {
       <div className="container-archi pt-20 md:pt-28">
         <div className="grid-editorial gap-y-10 border-b border-ivoire/15 pb-16">
           <p className="col-span-4 font-display text-[clamp(2rem,1.2rem+3vw,3.5rem)] leading-[1.05] md:col-span-8">
-            L’architecture de vos ambitions. <span className="text-sable">Le design de vos idées.</span>{" "}
-            <span className="text-terracotta-light">La réalisation de vos projets.</span>
+            <span className="block">L’architecture de vos ambitions.</span>
+            <span className="block text-sable">Le design de vos idées.</span>
+            <span className="block text-terracotta-light">La réalisation de vos projets.</span>
           </p>
           <div className="col-span-4 flex items-end md:col-span-3 md:col-start-10 md:justify-end">
             <LinkButton href="/devis" size="lg">

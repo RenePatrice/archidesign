@@ -35,11 +35,9 @@ export default async function HomePage() {
 
       {/* ---------------------------------------------------------- HERO */}
       <section className="blueprint relative overflow-hidden bg-ivoire">
-        <div className="container-archi grid-editorial min-h-[min(calc(100dvh-5rem),56rem)] items-center gap-y-10 pb-16 pt-12 md:pb-24">
+        <div className="container-archi grid-editorial md:min-h-[min(calc(100dvh-5rem),56rem)] items-center gap-y-10 pb-16 pt-12 md:pb-24">
           <div className="col-span-4 md:col-span-7">
-            <Eyebrow index="AD" className="text-encre">
-              Architecture · BTP · Design · Arts graphiques · Formation · Commerce
-            </Eyebrow>
+            <Eyebrow className="text-encre">Architecture · BTP · Design · Arts graphiques · Formation · Commerce</Eyebrow>
             <h1 className="mt-8 text-display">
               De l’idée à la réalisation, <em className="text-terracotta not-italic md:italic">nous donnons forme</em> à vos ambitions.
             </h1>
@@ -54,7 +52,7 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="col-span-4 md:col-span-5">
-            <HeroDrawing className="mx-auto w-full max-w-xl text-charbon/80" />
+            <HeroDrawing className="mx-auto w-full max-w-sm text-charbon/80 md:max-w-xl" />
           </div>
         </div>
         <div className="border-t border-charbon/10">
@@ -120,7 +118,7 @@ export default async function HomePage() {
                     {p.services.map((s) => s.title).join(" · ")}
                   </span>
                   <span className="col-span-4 hidden items-center justify-end gap-6 md:col-span-2 md:flex">
-                    <Illustration name={p.illustration} className="h-16 w-24 text-ivoire/30 transition-colors duration-500 group-hover:text-terracotta-light" />
+                    <Illustration name={p.illustration} className="h-20 w-28 text-ivoire/55 transition-colors duration-500 group-hover:text-terracotta-light" />
                     <ArrowUpRight aria-hidden className="size-6 shrink-0 text-ivoire/50 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-ivoire" />
                   </span>
                 </Link>
@@ -144,18 +142,22 @@ export default async function HomePage() {
           }
           action={<TextLink href="/realisations">Tout le portfolio</TextLink>}
         />
-        <ul className="grid-editorial gap-y-14">
-          {featured.map((p, i) => (
-            <Reveal
-              as="li"
-              key={p.slug}
-              delay={i * 0.08}
-              className={i === 0 ? "col-span-4 md:col-span-7" : i === 1 ? "col-span-4 md:col-span-5 md:mt-32" : "col-span-4 md:col-span-6 md:col-start-4"}
-            >
-              <ProjectCard project={p} aspect={i === 0 ? "aspect-[4/3]" : i === 1 ? "aspect-[4/5]" : "aspect-[16/9]"} />
-            </Reveal>
-          ))}
-        </ul>
+        <div className="grid-editorial gap-y-14">
+          <ul className="col-span-4 space-y-14 md:col-span-7 md:space-y-20">
+            {featured.filter((_, i) => i !== 1).map((p, i) => (
+              <Reveal as="li" key={p.slug}>
+                <ProjectCard project={p} aspect={i === 0 ? "aspect-[4/3]" : "aspect-[16/10]"} />
+              </Reveal>
+            ))}
+          </ul>
+          {featured[1] ? (
+            <ul className="col-span-4 md:col-span-5 md:pt-40">
+              <Reveal as="li">
+                <ProjectCard project={featured[1]} aspect="aspect-[4/5]" />
+              </Reveal>
+            </ul>
+          ) : null}
+        </div>
       </Section>
 
       {/* ---------------------------------------------------------- SOLUTIONS INTÉGRÉES */}
@@ -245,7 +247,7 @@ export default async function HomePage() {
           </div>
           <div className="col-span-4 md:col-span-5 md:col-start-8">
             <Eyebrow index="07">Commerce général</Eyebrow>
-            <h2 className="mt-6 text-title">Produits sélectionnés.</h2>
+            <h2 className="mt-6 text-title">Nos gammes de produits.</h2>
             <ul className="mt-10 grid gap-px bg-charbon/10">
               {shopCategories.map((c) => (
                 <li key={c.slug} className="bg-blanc p-6">

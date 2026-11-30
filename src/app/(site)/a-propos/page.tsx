@@ -60,7 +60,7 @@ export default function AboutPage() {
             <h2 id="vision-title" className="sr-only">
               Vision et mission
             </h2>
-            <p className="mt-6 font-display text-[clamp(1.6rem,1.1rem+1.8vw,2.6rem)] leading-snug">« {site.vision} »</p>
+            <p className="mt-6 max-w-[34ch] font-display text-[clamp(1.45rem,1.1rem+1.2vw,2.1rem)] leading-snug">« {site.vision} »</p>
           </div>
           <div className="col-span-4 md:col-span-5 md:col-start-8">
             <Eyebrow index="03" className="text-sable">
@@ -151,7 +151,7 @@ export default function AboutPage() {
             </ul>
           </div>
           <div className="col-span-4 md:col-span-5 md:col-start-8">
-            <Illustration name="facade" className="w-full text-olive" />
+            <Illustration name="climate" title="Coupe bioclimatique : débord de toiture, ventilation traversante, végétation" className="w-full text-olive" />
             <Eyebrow className="mt-10">Perspectives</Eyebrow>
             <p className="mt-4 text-lg leading-relaxed text-charbon-soft">
               Faire d’ARCHI-DESIGN GUINÉE une référence professionnelle et digitale en architecture, construction, design et solutions

@@ -158,7 +158,7 @@ async function ServiceContent({ params }: Pick<Props, "params">) {
             id="complementaires-title"
             title="Pour aller plus loin."
           />
-          <ul className="grid gap-px bg-charbon/10 md:grid-cols-3">
+          <ul className={`grid gap-px bg-charbon/10 ${complementary.length >= 3 ? "md:grid-cols-3" : complementary.length === 2 ? "md:grid-cols-2" : ""}`}>
             {complementary.map(({ pole: p, service: s }) => (
               <li key={`${p.slug}/${s.slug}`} className="bg-ivoire-deep">
                 <Link href={`/expertises/${p.slug}/${s.slug}`} className="group flex h-full flex-col p-6 transition-colors hover:bg-ivoire md:p-8">
