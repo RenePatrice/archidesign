@@ -1,11 +1,7 @@
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { hasDatabase, usesEmbeddedDb } from "@/lib/db";
 
-/**
- * Local development mode: Supabase is not configured and we are not in a
- * production build. Data is stored in `.local-data/` and the back-office uses
- * a local login. Never active in production.
- */
-export const isLocalMode = !isSupabaseConfigured && process.env.NODE_ENV !== "production";
+/** Development with the embedded PostgreSQL (no DATABASE_URL): default local admin, data in .local-data/. */
+export const isLocalMode = usesEmbeddedDb;
 
-/** Some storage back-end is available (Supabase or local). */
-export const hasBackend = isSupabaseConfigured || isLocalMode;
+/** A database is available (PostgreSQL via DATABASE_URL, or embedded in development). */
+export const hasBackend = hasDatabase;

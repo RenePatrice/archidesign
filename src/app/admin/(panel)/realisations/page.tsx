@@ -1,10 +1,10 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { requirePermission } from "@/lib/auth/session";
 import { repo } from "@/lib/repo";
 import { categoryLabel } from "@/content/projects";
-import { AdminHeader, ConfigNotice, EmptyState, Pill, Table } from "@/components/admin/ui";
-import { LinkButton } from "@/components/ui/button";
-import { formatDateTime } from "@/lib/utils";
+import { DataGrid } from "@/components/admin/data-table";
+import { DbNotice, EmptyState, PageHeader } from "@/components/admin/ui";
 
 export const metadata = { title: "Réalisations" };
 export const instant = false; // session-bound back-office page
@@ -12,49 +12,34 @@ export const instant = false; // session-bound back-office page
 export default async function AdminProjectsPage() {
   await requirePermission("content.manage");
   const data = await repo.listProjects().catch(() => null);
-
+  const add = (
+    <Link href="/admin/realisations/nouveau" className="btn btn-primary d-inline-flex align-items-center gap-2">
+      <Plus size={18} /> Nouvelle réalisation
+    </Link>
+  );
   return (
     <>
-      <AdminHeader
-        title="Réalisations"
-        description="Tant qu’aucune réalisation n’est publiée, le site affiche des fiches « Exemple ». Publiez vos projets réels pour les remplacer."
-        action={
-          <LinkButton href="/admin/realisations/nouveau" size="sm">
-            Nouvelle réalisation
-          </LinkButton>
-        }
-      />
+      <PageHeader title="Réalisations" subtitle="Le portfolio du site. Tant qu’aucune réalisation n’est publiée, le site affiche des fiches « Exemple »." actions={add} />
       {!data ? (
-        <ConfigNotice />
+        <DbNotice />
       ) : !data.length ? (
-        <EmptyState
-          title="Aucune réalisation"
-          text="Ajoutez vos projets livrés : ils remplaceront les fiches « Exemple » du site dès leur publication."
-          action={
-            <LinkButton href="/admin/realisations/nouveau" size="sm">
-              Nouvelle réalisation
-            </LinkButton>
-          }
-        />
+        <EmptyState title="Aucune réalisation" text="Ajoutez vos projets livrés : ils remplaceront les fiches « Exemple » dès leur publication." action={add} />
       ) : (
-        <Table head={["Titre", "Catégorie", "Statut", "Modifiée le"]}>
-          {data?.map((p) => (
-            <tr key={p.id} className="hover:bg-ivoire/60">
-              <td className="px-4 py-3">
-                <Link href={`/admin/realisations/${p.id}`} className="font-semibold underline-offset-4 hover:underline">
-                  {p.title}
-                </Link>
-                <span className="block text-xs text-encre">/{p.slug}</span>
-              </td>
-              <td className="px-4 py-3">{categoryLabel(p.category)}</td>
-              <td className="space-x-2 px-4 py-3">
-                {p.published ? <Pill tone="olive">Publiée</Pill> : <Pill>Brouillon</Pill>}
-                {p.featured ? <Pill tone="terracotta">En avant</Pill> : null}
-              </td>
-              <td className="px-4 py-3 text-xs text-encre">{formatDateTime(p.updated_at)}</td>
-            </tr>
-          ))}
-        </Table>
+        <div className="card">
+          <div className="card-body">
+            <DataGrid
+              rows={data.map((p) => ({ id: p.id, title: p.title, slug: `/${p.slug}`, category: categoryLabel(p.category), published: p.published, featured: p.featured, updated_at: p.updated_at }))}
+              order={[[4, "desc"]]}
+              columns={[
+                { key: "title", title: "Titre", kind: "strong", sub: "slug", href: "/admin/realisations/", priority: 1 },
+                { key: "category", title: "Catégorie", priority: 3 },
+                { key: "published", title: "Statut", kind: "published", priority: 2 },
+                { key: "featured", title: "En avant", kind: "bool", priority: 5 },
+                { key: "updated_at", title: "Modifiée le", kind: "datetime", priority: 4 },
+              ]}
+            />
+          </div>
+        </div>
       )}
     </>
   );

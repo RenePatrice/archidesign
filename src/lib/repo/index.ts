@@ -1,9 +1,7 @@
 import "server-only";
-import { isLocalMode } from "@/lib/mode";
-import { localRepo } from "./local";
-import { supabaseRepo } from "./supabase";
+import { sqlRepo } from "./sql";
 
-/** Storage back-end: local JSON store in development without Supabase, Supabase otherwise. */
-export const repo = isLocalMode ? localRepo : supabaseRepo;
+/** Storage: our own SQL layer (PostgreSQL in production, embedded PGlite in development). */
+export const repo = sqlRepo;
 
 export * from "./types";

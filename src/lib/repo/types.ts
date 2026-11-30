@@ -1,6 +1,6 @@
 /**
- * Row shapes shared by both storage back-ends (Supabase and the local
- * development store). They mirror the SQL tables in supabase/migrations.
+ * Row shapes returned by the SQL repository. They mirror the tables in
+ * src/lib/db/migrations.ts.
  */
 
 export type QuoteRow = {
@@ -31,7 +31,7 @@ export type NewQuote = Omit<QuoteRow, "id" | "tracking_number" | "consent_at" | 
 export type AttachmentRow = {
   id: string;
   quote_id: string;
-  path: string;
+  file_id: string | null;
   file_name: string;
   size_bytes: number;
   mime_type: string;
@@ -108,7 +108,17 @@ export type TestimonialRow = {
 
 export type TestimonialInput = Omit<TestimonialRow, "id" | "created_at" | "updated_at">;
 
-export type ProfileRow = { id: string; full_name: string | null; email: string | null; role: string; created_at: string };
+export type UserRow = {
+  id: string;
+  email: string;
+  full_name: string | null;
+  role: string;
+  active: boolean;
+  last_login_at: string | null;
+  created_at: string;
+};
+
+export type StoredFile = { file_name: string; mime_type: string; data: Uint8Array };
 
 export type AuditRow = {
   id: number | string;
@@ -120,7 +130,8 @@ export type AuditRow = {
   actor_name: string | null;
 };
 
-export type UploadTicket = { path: string; token: string; name: string; url?: string };
+/** Single-use upload ticket for a devis attachment (signed URL to our upload route). */
+export type UploadTicket = { attachmentId: string; name: string; url: string };
 
 export class RepoError extends Error {
   constructor(
@@ -137,24 +148,33 @@ export type Repo = {
   publishedNews(): Promise<NewsRow[]>;
   publishedTestimonials(): Promise<TestimonialRow[]>;
   insertQuote(input: NewQuote, makeTracking: () => string): Promise<QuoteRow>;
-  createAttachmentUpload(quoteId: string, path: string, file: { name: string; size: number; type: string }): Promise<UploadTicket | null>;
+  createAttachment(quoteId: string, file: { name: string; size: number; type: string }): Promise<string>;
+  attachmentMeta(id: string): Promise<AttachmentRow | null>;
+  storeAttachmentFile(id: string, data: Uint8Array): Promise<void>;
   insertMessage(input: NewMessage): Promise<void>;
   quoteByTracking(trackingNumber: string): Promise<QuoteRow | null>;
+  hitRateLimit(key: string, max: number, windowSeconds: number): Promise<boolean>;
+  mediaFile(id: string): Promise<StoredFile | null>;
 
-  // ---- back-office (caller is authorised; Supabase also enforces RLS)
+  // ---- back-office (caller is authorised by the server action / page)
   countQuotes(status: string): Promise<number>;
   countMessages(status: string): Promise<number>;
   countPublished(table: "projects" | "news_posts" | "testimonials"): Promise<number>;
+  quotesPerWeek(weeks: number): Promise<{ week: string; count: number }[]>;
+  quotesPerPole(): Promise<{ pole: string; count: number }[]>;
   listQuotes(opts: { status: string | null; q: string; limit: number }): Promise<{ rows: QuoteRow[]; count: number }>;
   getQuote(id: string): Promise<QuoteRow | null>;
   listAttachments(quoteId: string): Promise<AttachmentRow[]>;
+  attachmentFile(id: string): Promise<StoredFile | null>;
   listHistory(quoteId: string): Promise<HistoryRow[]>;
   updateQuote(id: string, patch: { status: string; internal_notes: string | null }, actorId: string): Promise<{ previous: string | null }>;
   deleteQuote(id: string): Promise<void>;
-  attachmentUrl(path: string): Promise<string | null>;
 
   listMessages(status: string | null): Promise<MessageRow[]>;
+  getMessage(id: string): Promise<MessageRow | null>;
   updateMessageStatus(id: string, status: string): Promise<void>;
+
+  saveMedia(file: { name: string; type: string; data: Uint8Array }, actorId: string): Promise<string>;
 
   listProjects(): Promise<ProjectRow[]>;
   getProject(id: string): Promise<ProjectRow | null>;
@@ -171,8 +191,10 @@ export type Repo = {
   saveTestimonial(id: string | null, input: TestimonialInput): Promise<string>;
   deleteTestimonial(id: string): Promise<void>;
 
-  listProfiles(): Promise<ProfileRow[]>;
-  updateProfileRole(id: string, role: string): Promise<void>;
+  listUsers(): Promise<UserRow[]>;
+  userForLogin(email: string): Promise<(UserRow & { password_hash: string }) | null>;
+  createUser(input: { email: string; full_name: string | null; role: string; password_hash: string }): Promise<string>;
+  updateUser(id: string, patch: { role?: string; active?: boolean; password_hash?: string }): Promise<void>;
 
   audit(entry: { actorId: string; action: string; entity: string; entityId: string | null; details?: Record<string, unknown> }): Promise<void>;
   listAudit(limit: number): Promise<AuditRow[]>;

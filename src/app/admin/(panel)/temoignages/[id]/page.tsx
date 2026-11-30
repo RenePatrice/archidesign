@@ -3,9 +3,9 @@ import { z } from "zod";
 import { requirePermission } from "@/lib/auth/session";
 import { repo } from "@/lib/repo";
 import { deleteTestimonial } from "@/lib/actions/admin";
-import { AdminHeader } from "@/components/admin/ui";
-import { TestimonialForm, type TestimonialRecord } from "@/components/admin/testimonial-form";
-import { ConfirmSubmit } from "@/components/admin/confirm-submit";
+import { TestimonialForm, type TestimonialRecord } from "@/components/admin/forms";
+import { ConfirmSubmit } from "@/components/admin/buttons";
+import { PageHeader } from "@/components/admin/ui";
 
 export const metadata = { title: "Modifier le témoignage" };
 export const instant = false; // session-bound back-office page
@@ -20,9 +20,9 @@ export default async function EditTestimonialPage({ params, searchParams }: Page
 
   return (
     <>
-      <AdminHeader back={{ href: "/admin/temoignages", label: "Témoignages" }} title={item.author_name} />
+      <PageHeader back={{ href: "/admin/temoignages", label: "Témoignages" }} title={item.author_name} />
       <TestimonialForm item={item} created={created} />
-      <form action={deleteTestimonial} className="mt-12 border-t border-charbon/10 pt-6">
+      <form action={deleteTestimonial} className="mt-4 pt-4 border-top">
         <input type="hidden" name="id" value={item.id} />
         <ConfirmSubmit message="Supprimer définitivement ce témoignage ?">Supprimer le témoignage</ConfirmSubmit>
       </form>

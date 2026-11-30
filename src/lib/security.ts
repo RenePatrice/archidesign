@@ -1,7 +1,8 @@
 import "server-only";
-import { createHash, randomInt } from "node:crypto";
+import { createHash, createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import { headers } from "next/headers";
-import { getServiceClient } from "@/lib/supabase/service";
+import { hasDatabase } from "@/lib/db";
+import { repo } from "@/lib/repo";
 import { COMBINING_MARKS } from "@/lib/utils";
 
 /** Anonymised client fingerprint (never stored in clear). */
@@ -15,17 +16,17 @@ export async function clientKey() {
 const memory = new Map<string, { start: number; hits: number }>();
 
 /**
- * Returns true when the request is allowed. Uses the `hit_rate_limit` SQL
- * function (shared across instances); falls back to in-memory when Supabase
- * is not configured (local development).
+ * Returns true when the request is allowed. Counted in the database
+ * (`rate_limits`, shared across instances); in-memory only if no database.
  */
 export async function rateLimit(action: string, max: number, windowSeconds: number) {
   const key = `${action}:${await clientKey()}`;
-  const sb = getServiceClient();
-  if (sb) {
-    const { data, error } = await sb.rpc("hit_rate_limit", { p_key: key, p_max: max, p_window_seconds: windowSeconds });
-    if (!error) return data === true;
-    console.error("[rate-limit]", error.message);
+  if (hasDatabase) {
+    try {
+      return await repo.hitRateLimit(key, max, windowSeconds);
+    } catch (e) {
+      console.error("[rate-limit]", (e as Error).message);
+    }
   }
   const now = Date.now();
   const entry = memory.get(key);
@@ -35,6 +36,21 @@ export async function rateLimit(action: string, max: number, windowSeconds: numb
   }
   entry.hits += 1;
   return entry.hits <= max;
+}
+
+/** Signed, expiring tokens for upload/download links (HMAC with APP_SECRET). */
+const SECRET = process.env.APP_SECRET ?? (process.env.NODE_ENV === "production" ? "" : "archidesign-dev-secret");
+
+export function signToken(value: string) {
+  if (!SECRET) throw new Error("APP_SECRET n’est pas configurée.");
+  return createHmac("sha256", SECRET).update(value).digest("base64url");
+}
+
+export function verifyToken(value: string, signature: string) {
+  if (!SECRET) return false;
+  const expected = Buffer.from(signToken(value));
+  const given = Buffer.from(signature);
+  return expected.length === given.length && timingSafeEqual(expected, given);
 }
 
 /** Honeypot: the hidden field must stay empty. */

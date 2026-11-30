@@ -1,24 +1,23 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { Download, ExternalLink, FileText, Mail, MessageCircle, Phone } from "lucide-react";
 import { requirePermission } from "@/lib/auth/session";
 import { can } from "@/lib/auth/permissions";
 import { repo } from "@/lib/repo";
 import { deleteQuote } from "@/lib/actions/admin";
-import { getService, getPole } from "@/content/poles";
+import { getPole, getService } from "@/content/poles";
 import { quoteStatusLabel } from "@/lib/status";
-import { AdminHeader, Panel, QuoteStatusBadge } from "@/components/admin/ui";
-import { QuoteUpdateForm } from "@/components/admin/quote-update-form";
-import { AttachmentLink } from "@/components/admin/attachment-link";
-import { ConfirmSubmit } from "@/components/admin/confirm-submit";
-import { cn, formatDateTime } from "@/lib/utils";
-import Link from "next/link";
-import { ExternalLink, Mail, MessageCircle, Phone } from "lucide-react";
+import { QuoteUpdateForm } from "@/components/admin/forms";
+import { ConfirmSubmit } from "@/components/admin/buttons";
+import { PageHeader, QuoteBadge } from "@/components/admin/ui";
+import { formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Demande de devis" };
-
-const contactLabels: Record<string, string> = { telephone: "Téléphone", whatsapp: "WhatsApp", email: "E-mail" };
-const contactKey = (label: string) => ({ Appeler: "telephone", WhatsApp: "whatsapp", "E-mail": "email" })[label];
 export const instant = false; // session-bound back-office page
+
+const flow = ["nouveau", "en_cours", "devis_envoye", "accepte"];
+const contactLabels: Record<string, string> = { telephone: "Téléphone", whatsapp: "WhatsApp", email: "E-mail" };
 
 export default async function DevisDetailPage({ params }: PageProps<"/admin/devis/[id]">) {
   const session = await requirePermission("quotes.view");
@@ -29,146 +28,159 @@ export default async function DevisDetailPage({ params }: PageProps<"/admin/devi
   if (!q) notFound();
 
   const found = q.service ? getService(q.pole, q.service) : undefined;
-  const poleTitle = found?.pole.title ?? getPole(q.pole)?.title ?? q.pole;
-
-  const flow = ["nouveau", "en_cours", "devis_envoye", "accepte"];
   const step = flow.indexOf(q.status);
-  const phoneDigits = String(q.phone).replace(/[^\d]/g, "");
+  const phoneDigits = q.phone.replace(/[^\d]/g, "");
   const rows: [string, string | null][] = [
-    ["Pôle", poleTitle],
+    ["Pôle", found?.pole.title ?? getPole(q.pole)?.title ?? q.pole],
     ["Type de projet", q.project_type],
     ["Localisation", q.location],
     ["Budget indicatif", q.budget],
     ["Délai souhaité", q.timeline],
+    ["Contact préféré", contactLabels[q.preferred_contact ?? ""] ?? null],
+  ];
+  const contacts = [
+    { key: "telephone", href: `tel:${q.phone.replace(/\s/g, "")}`, label: "Appeler", icon: <Phone size={18} /> },
+    { key: "whatsapp", href: `https://wa.me/${phoneDigits}`, label: "WhatsApp", icon: <MessageCircle size={18} />, external: true },
+    { key: "email", href: `mailto:${q.email}?subject=${encodeURIComponent(`Votre demande ${q.tracking_number}`)}`, label: "E-mail", icon: <Mail size={18} /> },
   ];
 
   return (
     <>
-      <AdminHeader
+      <PageHeader
         back={{ href: "/admin/devis", label: "Demandes de devis" }}
-        title={q.tracking_number}
-        description={`Reçue le ${formatDateTime(q.created_at)} · mise à jour le ${formatDateTime(q.updated_at)}`}
-        action={<QuoteStatusBadge status={q.status} />}
+        title={
+          <span className="d-inline-flex align-items-center gap-3 flex-wrap">
+            <span className="font-monospace">{q.tracking_number}</span> <QuoteBadge status={q.status} />
+          </span>
+        }
+        subtitle={`Reçue le ${formatDateTime(q.created_at)} · mise à jour le ${formatDateTime(q.updated_at)}`}
       />
-      <Panel className="mb-6">
-        <ol className="grid gap-3 sm:grid-cols-4" aria-label="Avancement de la demande">
-          {flow.map((s, i) => (
-            <li key={s} aria-current={i === step ? "step" : undefined}>
-              <span className={cn("block h-1.5 rounded-full", step >= 0 && i <= step ? "bg-terracotta" : "bg-ivoire-deep")} />
-              <span className={cn("mt-2 block text-xs font-bold uppercase tracking-[0.12em]", i === step ? "text-charbon" : "text-encre/70")}>
-                {quoteStatusLabel(s)}
-              </span>
-            </li>
-          ))}
-        </ol>
-        {step < 0 ? (
-          <p className="mt-4 text-sm text-encre">
-            Statut actuel : <strong className="text-charbon">{quoteStatusLabel(q.status)}</strong>
-          </p>
-        ) : null}
-      </Panel>
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="space-y-6">
-          <Panel title="Projet">
-            {found ? (
-              <p className="mb-6 text-sm">
-                <span className="font-display text-2xl">{found.service.title}</span>
-                <Link
-                  href={`/expertises/${found.pole.slug}/${found.service.slug}`}
-                  target="_blank"
-                  className="ml-3 inline-flex items-center gap-1 text-xs font-semibold text-encre hover:text-terracotta-deep"
-                >
-                  Voir la prestation <ExternalLink aria-hidden className="size-3" />
-                </Link>
-              </p>
-            ) : null}
-            <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-              {rows.map(([k, v]) => (
-                <div key={k}>
-                  <dt className="text-xs font-bold uppercase tracking-[0.12em] text-encre">{k}</dt>
-                  <dd className="mt-1 text-sm">{v || "—"}</dd>
-                </div>
-              ))}
-            </dl>
-            <h3 className="mt-8 font-sans text-xs font-bold uppercase tracking-[0.12em] text-encre">Description</h3>
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{q.description}</p>
-          </Panel>
 
-          <Panel title={`Pièces jointes (${files?.length ?? 0})`}>
-            {files?.length ? (
-              <ul className="divide-y divide-charbon/5">
-                {files.map((f) => (
-                  <li key={f.id} className="flex items-center justify-between gap-4 py-2 text-sm">
-                    <span className="min-w-0 truncate">{f.file_name}</span>
-                    <span className="flex shrink-0 items-center gap-4">
-                      <span className="text-xs text-encre">{Math.max(1, Math.round(f.size_bytes / 1024))} Ko</span>
-                      <AttachmentLink path={f.path} />
-                    </span>
-                  </li>
+      <div className="card mb-4">
+        <div className="card-body">
+          <div className="step-track" aria-label="Avancement">
+            {flow.map((s, i) => (
+              <div key={s} className={`step ${step >= 0 && i < step ? "done" : ""} ${i === step ? "current" : ""}`} aria-current={i === step ? "step" : undefined}>
+                <div className="bar" />
+                <div className={`small mt-2 ${i === step ? "fw-semibold" : "text-body-secondary"}`}>{quoteStatusLabel(s)}</div>
+              </div>
+            ))}
+          </div>
+          {step < 0 ? (
+            <p className="small text-body-secondary mt-3 mb-0">
+              Statut actuel : <strong className="text-body">{quoteStatusLabel(q.status)}</strong>
+            </p>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="row g-4">
+        <div className="col-xl-8">
+          <div className="card mb-4">
+            <div className="card-body">
+              <div className="text-eyebrow mb-1">Projet</div>
+              <div className="d-flex flex-wrap align-items-baseline gap-3 mb-3">
+                <h2 className="h4 mb-0">{found?.service.title ?? "Prestation non précisée"}</h2>
+                {found ? (
+                  <Link href={`/expertises/${found.pole.slug}/${found.service.slug}`} target="_blank" className="small d-inline-flex align-items-center gap-1">
+                    Voir la prestation <ExternalLink size={13} />
+                  </Link>
+                ) : null}
+              </div>
+              <dl className="row small mb-0">
+                {rows.map(([k, v]) => (
+                  <div key={k} className="col-sm-6 mb-3">
+                    <dt className="text-body-secondary fw-normal">{k}</dt>
+                    <dd className="mb-0 fw-semibold">{v || "—"}</dd>
+                  </div>
                 ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-encre">Aucun fichier joint.</p>
-            )}
-          </Panel>
+              </dl>
+              <div className="text-eyebrow mt-2 mb-2">Description</div>
+              <p className="mb-0" style={{ whiteSpace: "pre-wrap" }}>
+                {q.description}
+              </p>
+            </div>
+          </div>
+
+          <div className="card">
+            <div className="card-body">
+              <div className="text-eyebrow mb-3">Pièces jointes ({files.length})</div>
+              {files.length ? (
+                <ul className="list-group list-group-flush">
+                  {files.map((f) => (
+                    <li key={f.id} className="list-group-item px-0 d-flex align-items-center gap-3">
+                      <FileText size={20} className="text-primary flex-shrink-0" />
+                      <span className="flex-grow-1 text-truncate">{f.file_name}</span>
+                      <span className="small text-body-secondary">{Math.max(1, Math.round(f.size_bytes / 1024))} Ko</span>
+                      {f.file_id ? (
+                        <a href={`/api/attachments/${f.id}`} className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1">
+                          <Download size={15} /> Télécharger
+                        </a>
+                      ) : (
+                        <span className="badge text-bg-light border">Non transmis</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="small text-body-secondary mb-0">Aucun fichier joint.</p>
+              )}
+            </div>
+          </div>
         </div>
 
-        <div className="space-y-6">
-          <Panel title="Demandeur">
-            <p className="font-semibold">{q.full_name}</p>
-            {q.company ? <p className="text-sm text-encre">{q.company}</p> : null}
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              {[
-                { href: `tel:${String(q.phone).replace(/\s/g, "")}`, label: "Appeler", icon: <Phone className="size-4" /> },
-                { href: `https://wa.me/${phoneDigits}`, label: "WhatsApp", icon: <MessageCircle className="size-4" />, external: true },
-                {
-                  href: `mailto:${q.email}?subject=${encodeURIComponent(`Votre demande ${q.tracking_number}`)}`,
-                  label: "E-mail",
-                  icon: <Mail className="size-4" />,
-                },
-              ].map((a) => (
-                <a
-                  key={a.label}
-                  href={a.href}
-                  target={a.external ? "_blank" : undefined}
-                  rel={a.external ? "noopener noreferrer" : undefined}
-                  className={cn(
-                    "flex flex-col items-center gap-1 border px-2 py-3 text-xs font-semibold transition-colors",
-                    contactKey(a.label) === q.preferred_contact
-                      ? "border-terracotta bg-terracotta text-ivoire hover:bg-terracotta-deep"
-                      : "border-charbon/15 hover:border-charbon",
-                  )}
-                >
-                  {a.icon}
-                  {a.label}
-                </a>
-              ))}
+        <div className="col-xl-4">
+          <div className="card mb-4">
+            <div className="card-body">
+              <div className="text-eyebrow mb-2">Demandeur</div>
+              <div className="h5 mb-0">{q.full_name}</div>
+              {q.company ? <div className="small text-body-secondary">{q.company}</div> : null}
+              <div className="row g-2 my-3">
+                {contacts.map((c) => (
+                  <div key={c.key} className="col-4">
+                    <a
+                      href={c.href}
+                      target={c.external ? "_blank" : undefined}
+                      rel={c.external ? "noopener noreferrer" : undefined}
+                      className={`btn w-100 d-flex flex-column align-items-center gap-1 py-2 small ${c.key === q.preferred_contact ? "btn-primary" : "btn-outline-secondary"}`}
+                    >
+                      {c.icon}
+                      {c.label}
+                    </a>
+                  </div>
+                ))}
+              </div>
+              <div className="small">
+                <div className="text-break">{q.email}</div>
+                <div>{q.phone}</div>
+                <div className="text-body-secondary mt-2">Consentement recueilli le {formatDateTime(q.consent_at)}</div>
+              </div>
             </div>
-            <ul className="mt-4 space-y-1 text-sm">
-              <li className="break-all">{q.email}</li>
-              <li>{q.phone}</li>
-              <li className="text-encre">Contact préféré : {contactLabels[q.preferred_contact ?? ""] ?? "—"}</li>
-              <li className="text-xs text-encre">Consentement recueilli le {formatDateTime(q.consent_at)}</li>
-            </ul>
-          </Panel>
+          </div>
 
           {can(session.role, "quotes.manage") ? (
-            <Panel title="Traitement">
-              <QuoteUpdateForm id={q.id} status={q.status} internalNotes={q.internal_notes ?? ""} />
-            </Panel>
+            <div className="card mb-4">
+              <div className="card-body">
+                <div className="text-eyebrow mb-3">Traitement</div>
+                <QuoteUpdateForm id={q.id} status={q.status} internalNotes={q.internal_notes ?? ""} />
+              </div>
+            </div>
           ) : null}
 
-          {history?.length ? (
-            <Panel title="Historique">
-              <ol className="space-y-2 text-sm">
-                {history.map((h, i) => (
-                  <li key={i} className="flex justify-between gap-3">
-                    <span>{quoteStatusLabel(h.status)}</span>
-                    <span className="text-xs text-encre">{formatDateTime(h.created_at)}</span>
-                  </li>
-                ))}
-              </ol>
-            </Panel>
+          {history.length ? (
+            <div className="card mb-4">
+              <div className="card-body">
+                <div className="text-eyebrow mb-3">Historique</div>
+                <ul className="list-unstyled small mb-0">
+                  {history.map((h, i) => (
+                    <li key={i} className="d-flex justify-content-between gap-3 py-1 border-bottom">
+                      <span>{quoteStatusLabel(h.status)}</span>
+                      <span className="text-body-secondary">{formatDateTime(h.created_at)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           ) : null}
 
           {can(session.role, "quotes.delete") ? (

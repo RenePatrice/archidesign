@@ -3,12 +3,10 @@
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { getServerClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { isLocalMode } from "@/lib/mode";
-import { clearLocalSession, createLocalSession, localAdmin } from "@/lib/local/auth";
-import { getStaffSession, type StaffSession } from "@/lib/auth/session";
-import { appRoles, can, type Permission } from "@/lib/auth/permissions";
+import { hasBackend } from "@/lib/mode";
+import { createSession, destroySession, ensureDevAdmin, getStaffSession, type StaffSession } from "@/lib/auth/session";
+import { hashPassword, temporaryPassword, verifyPassword } from "@/lib/auth/password";
+import { appRoles, can, isStaff, type AppRole, type Permission } from "@/lib/auth/permissions";
 import { repo, RepoError } from "@/lib/repo";
 import { rateLimit } from "@/lib/security";
 import { quoteStatuses, messageStatuses } from "@/lib/status";
@@ -38,7 +36,7 @@ const optional = (max: number) =>
     .transform((v) => (v === "" ? null : v));
 
 /** https:// URL, or a file stored by the local dev store. */
-const isImageUrl = (v: string) => /^https:\/\//.test(v) || /^\/api\/local\/media\/[\w.-]+$/.test(v);
+const isImageUrl = (v: string) => /^https:\/\//.test(v) || /^\/api\/media\/[0-9a-f-]{36}$/.test(v) || /^\/images\/[\w./-]+$/.test(v);
 const optionalUrl = z
   .string()
   .trim()
@@ -57,40 +55,31 @@ function saveError(e: unknown): FormState {
 }
 
 // ================================================================== auth
+// valid scrypt hash of a random string, used to equalise timing for unknown e-mails
+const DUMMY_HASH = "scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA$dW5rbm93bi11c2VyLWR1bW15LWhhc2gtZm9yLXRpbWluZy1lcXVhbGlzYXRpb24tb25seQ";
+
 const credentials = z.object({ email: z.email("E-mail invalide."), password: z.string().min(6, "Mot de passe requis.").max(200) });
 
 export async function signIn(_: FormState, formData: FormData): Promise<FormState> {
-  if (!isLocalMode && !isSupabaseConfigured) return { ok: false, message: "Supabase n’est pas configuré (voir README)." };
+  if (!hasBackend) return { ok: false, message: "Base de données non configurée (DATABASE_URL, voir README)." };
   if (!(await rateLimit("login", 8, 900))) return { ok: false, message: "Trop de tentatives. Réessayez dans quelques minutes." };
   const parsed = credentials.safeParse({ email: formData.get("email"), password: formData.get("password") });
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrors(parsed.error) };
 
-  if (isLocalMode) {
-    const admin = localAdmin();
-    if (parsed.data.email.toLowerCase() !== admin.email.toLowerCase() || parsed.data.password !== admin.password) {
-      return { ok: false, message: "Identifiants incorrects." };
-    }
-    await createLocalSession();
-    await repo.audit({ actorId: admin.id, action: "login", entity: "auth", entityId: admin.id });
-    redirect("/admin");
-  }
+  await ensureDevAdmin();
+  const user = await repo.userForLogin(parsed.data.email);
+  // always run a hash comparison so response time does not reveal whether the account exists
+  const ok = await verifyPassword(parsed.data.password, user?.password_hash ?? DUMMY_HASH);
+  if (!user || !ok || !user.active) return { ok: false, message: "Identifiants incorrects." };
+  if (!isStaff(user.role as AppRole)) return { ok: false, message: "Ce compte n’a pas accès à l’administration." };
 
-  const sb = await getServerClient();
-  const { error } = await sb.auth.signInWithPassword(parsed.data);
-  if (error) return { ok: false, message: "Identifiants incorrects." };
-
-  const session = await getStaffSession();
-  if (!session) {
-    await sb.auth.signOut();
-    return { ok: false, message: "Ce compte n’a pas accès à l’administration." };
-  }
-  await audit(session, "login", "auth", session.userId);
+  await createSession(user.id);
+  await repo.audit({ actorId: user.id, action: "login", entity: "auth", entityId: user.id });
   redirect("/admin");
 }
 
 export async function signOut() {
-  if (isLocalMode) await clearLocalSession();
-  else await (await getServerClient()).auth.signOut();
+  await destroySession();
   redirect("/admin/login");
 }
 
@@ -126,12 +115,6 @@ export async function deleteQuote(formData: FormData) {
   await repo.deleteQuote(id);
   await audit(session, "quote.delete", "quote_requests", id);
   redirect("/admin/devis");
-}
-
-/** Short-lived signed URL to download a private attachment. */
-export async function attachmentUrl(path: string): Promise<string | null> {
-  await guard("quotes.view");
-  return repo.attachmentUrl(z.string().min(1).max(300).parse(path));
 }
 
 // ================================================================== messages
@@ -351,12 +334,81 @@ export async function deleteTestimonial(formData: FormData) {
 }
 
 // ================================================================== utilisateurs
+export type UserFormState = (FormState & { password?: string; email?: string }) | null;
+
+const newUserSchema = z.object({
+  email: z.email("E-mail invalide.").max(200),
+  fullName: text(120).min(2, "Nom requis."),
+  role: z.enum(appRoles),
+});
+
+/** Creates an account with a temporary password shown once to the super admin. */
+export async function createUser(_: UserFormState, formData: FormData): Promise<UserFormState> {
+  const session = await guard("users.manage");
+  const parsed = newUserSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { ok: false, message: "Certains champs sont à corriger.", fieldErrors: fieldErrors(parsed.error) };
+  const password = temporaryPassword();
+  try {
+    const id = await repo.createUser({
+      email: parsed.data.email,
+      full_name: parsed.data.fullName,
+      role: parsed.data.role,
+      password_hash: await hashPassword(password),
+    });
+    await audit(session, "user.create", "users", id, { role: parsed.data.role });
+  } catch (e) {
+    return { ok: false, message: e instanceof RepoError && e.code === "duplicate" ? "Un compte existe déjà avec cet e-mail." : "Création impossible." };
+  }
+  refresh();
+  return { ok: true, message: "Compte créé.", password, email: parsed.data.email };
+}
+
 export async function updateUserRole(formData: FormData) {
   const session = await guard("users.manage");
   const id = z.uuid().parse(formData.get("id"));
   const role = z.enum(appRoles).parse(formData.get("role"));
   if (id === session.userId) throw new Error("Vous ne pouvez pas modifier votre propre rôle.");
-  await repo.updateProfileRole(id, role);
-  await audit(session, "user.role", "profiles", id, { role });
+  await repo.updateUser(id, { role });
+  await audit(session, "user.role", "users", id, { role });
   refresh();
+}
+
+export async function setUserActive(formData: FormData) {
+  const session = await guard("users.manage");
+  const id = z.uuid().parse(formData.get("id"));
+  const active = formData.get("active") === "true";
+  if (id === session.userId) throw new Error("Vous ne pouvez pas désactiver votre propre compte.");
+  await repo.updateUser(id, { active });
+  await audit(session, active ? "user.activate" : "user.deactivate", "users", id);
+  refresh();
+}
+
+/** Resets a password to a new temporary one (signs the user out everywhere). */
+export async function resetUserPassword(_: UserFormState, formData: FormData): Promise<UserFormState> {
+  const session = await guard("users.manage");
+  const id = z.uuid().parse(formData.get("id"));
+  const password = temporaryPassword();
+  await repo.updateUser(id, { password_hash: await hashPassword(password) });
+  await audit(session, "user.password_reset", "users", id);
+  return { ok: true, message: "Mot de passe réinitialisé.", password, email: String(formData.get("email") ?? "") };
+}
+
+const passwordSchema = z
+  .object({ current: z.string().min(1, "Requis."), next: z.string().min(10, "10 caractères minimum.").max(200), confirm: z.string() })
+  .refine((v) => v.next === v.confirm, { path: ["confirm"], message: "Les mots de passe ne correspondent pas." });
+
+/** The signed-in user changes their own password. */
+export async function changeOwnPassword(_: FormState, formData: FormData): Promise<FormState> {
+  const session = await guard("dashboard.view");
+  const parsed = passwordSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { ok: false, message: "Certains champs sont à corriger.", fieldErrors: fieldErrors(parsed.error) };
+  const user = await repo.userForLogin(session.email);
+  if (!user || !(await verifyPassword(parsed.data.current, user.password_hash))) {
+    return { ok: false, fieldErrors: { current: ["Mot de passe actuel incorrect."] } };
+  }
+  await repo.updateUser(session.userId, { password_hash: await hashPassword(parsed.data.next) });
+  await audit(session, "user.password_change", "users", session.userId);
+  // the update signs out every session, including this one: start a fresh one
+  await createSession(session.userId);
+  return { ok: true, message: "Mot de passe modifié." };
 }

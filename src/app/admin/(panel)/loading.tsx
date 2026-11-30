@@ -1,16 +1,18 @@
 /** Instant skeleton while an admin page loads its session-bound data. */
 export default function AdminLoading() {
   return (
-    <div aria-busy="true" aria-live="polite" className="animate-pulse">
-      <span className="sr-only">Chargement…</span>
-      <div className="h-10 w-64 bg-charbon/10" />
-      <div className="mt-3 h-4 w-96 max-w-full bg-charbon/5" />
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="placeholder-glow" aria-busy="true" aria-live="polite">
+      <span className="visually-hidden">Chargement…</span>
+      <span className="placeholder col-4 rounded mb-2" style={{ height: 32 }} />
+      <span className="placeholder col-6 rounded d-block mb-4" />
+      <div className="row g-3">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-28 bg-blanc" />
+          <div key={i} className="col-6 col-xl-3">
+            <span className="placeholder w-100 rounded" style={{ height: 112 }} />
+          </div>
         ))}
       </div>
-      <div className="mt-8 h-64 bg-blanc" />
+      <span className="placeholder w-100 rounded mt-4" style={{ height: 280 }} />
     </div>
   );
 }

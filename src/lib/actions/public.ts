@@ -6,7 +6,7 @@ import { site } from "@/content/site";
 import { sendMail, staffRecipients } from "@/lib/email";
 import { hasBackend } from "@/lib/mode";
 import { repo, RepoError, type QuoteRow, type UploadTicket } from "@/lib/repo";
-import { isBot, rateLimit, safeFileName, trackingNumber } from "@/lib/security";
+import { isBot, rateLimit, safeFileName, signToken, trackingNumber } from "@/lib/security";
 import { quoteStatusLabel } from "@/lib/status";
 import {
   contactSchema,
@@ -67,11 +67,17 @@ export async function submitQuote(
     return { ok: false, error: e instanceof RepoError && e.code === "unavailable" ? UNAVAILABLE : "Votre demande n’a pas pu être enregistrée. Merci de réessayer." };
   }
 
-  // single-use upload tickets: files go straight from the browser to storage
+  // single-use, signed upload links to our own upload route (files are stored in PostgreSQL)
   const uploads: QuoteUpload[] = [];
-  for (const [i, file] of v.attachments.entries()) {
-    const ticket = await repo.createAttachmentUpload(quote.id, `${quote.id}/${i + 1}-${safeFileName(file.name)}`, file).catch(() => null);
-    if (ticket) uploads.push(ticket);
+  const exp = Math.floor(Date.now() / 1000) + 2 * 3600;
+  for (const file of v.attachments) {
+    try {
+      const attachmentId = await repo.createAttachment(quote.id, { ...file, name: safeFileName(file.name) });
+      const sig = signToken(`upload:${attachmentId}:${exp}`);
+      uploads.push({ attachmentId, name: file.name, url: `/api/uploads/${attachmentId}?exp=${exp}&sig=${sig}` });
+    } catch (e) {
+      console.error("[devis] attachment:", (e as Error).message);
+    }
   }
 
   const label = service ? `${pole.title} — ${service.title}` : pole.title;

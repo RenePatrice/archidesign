@@ -1,12 +1,5 @@
+import path from "node:path";
 import type { NextConfig } from "next";
-
-const supabaseHost = (() => {
-  try {
-    return process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : null;
-  } catch {
-    return null;
-  }
-})();
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -20,14 +13,22 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // database drivers stay outside the bundle (PGlite ships WebAssembly + data files)
+  serverExternalPackages: ["@electric-sql/pglite", "pg"],
   experimental: {
     authInterrupts: true,
+    globalNotFound: true,
+  },
+  // back-office theme: Bootstrap Sass sources (explicit load path for pnpm's symlinked layout)
+  sassOptions: {
+    loadPaths: [path.join(process.cwd(), "node_modules", "bootstrap", "scss")],
+    silenceDeprecations: ["import", "global-builtin", "color-functions", "legacy-js-api", "if-function"],
+    quietDeps: true,
   },
   images: {
     formats: ["image/avif", "image/webp"],
-    remotePatterns: supabaseHost
-      ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
-      : [],
+    // uploaded media are served by our own route (/api/media/[id])
+    localPatterns: [{ pathname: "/api/media/**", search: "" }, { pathname: "/images/**", search: "" }],
   },
   async headers() {
     return [

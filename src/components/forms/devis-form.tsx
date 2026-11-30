@@ -8,7 +8,6 @@ import type { z } from "zod";
 import { Check, CircleAlert, FileText, LoaderCircle, Upload, X } from "lucide-react";
 import { poles } from "@/content/poles";
 import { submitQuote } from "@/lib/actions/public";
-import { getBrowserClient } from "@/lib/supabase/browser";
 import {
   ATTACHMENT_ACCEPT,
   ATTACHMENT_MAX_BYTES,
@@ -124,25 +123,11 @@ export function DevisForm({ defaultPole, defaultService }: { defaultPole?: strin
         return;
       }
       const failed: string[] = [];
-      const sb = getBrowserClient();
+      // each file goes to its own signed, single-use upload link
       for (const u of res.data.uploads) {
         const file = files.find((f) => f.name === u.name);
-        if (!file) {
-          failed.push(u.name);
-          continue;
-        }
-        if (u.url) {
-          // local development store
-          const r = await fetch(u.url, { method: "PUT", headers: { "Content-Type": file.type }, body: file }).catch(() => null);
-          if (!r?.ok) failed.push(u.name);
-          continue;
-        }
-        if (!sb) {
-          failed.push(u.name);
-          continue;
-        }
-        const { error } = await sb.storage.from("quote-attachments").uploadToSignedUrl(u.path, u.token, file, { contentType: file.type });
-        if (error) failed.push(u.name);
+        const r = file ? await fetch(u.url, { method: "PUT", headers: { "Content-Type": file.type }, body: file }).catch(() => null) : null;
+        if (!r?.ok) failed.push(u.name);
       }
       setDone({ trackingNumber: res.data.trackingNumber, failedUploads: failed });
       window.scrollTo({ top: 0, behavior: "smooth" });

@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { requirePermission } from "@/lib/auth/session";
 import { repo } from "@/lib/repo";
-import { updateMessageStatus } from "@/lib/actions/admin";
 import { messageStatuses } from "@/lib/status";
-import { AdminHeader, ConfigNotice, EmptyState, Panel, Pill } from "@/components/admin/ui";
-import { cn, formatDateTime } from "@/lib/utils";
+import { DataGrid } from "@/components/admin/data-table";
+import { DbNotice, EmptyState, PageHeader } from "@/components/admin/ui";
 
 export const metadata = { title: "Messages" };
 export const instant = false; // session-bound back-office page
@@ -13,71 +12,42 @@ export default async function MessagesPage({ searchParams }: PageProps<"/admin/m
   await requirePermission("messages.view");
   const sp = await searchParams;
   const statut = typeof sp.statut === "string" && messageStatuses.some((s) => s.value === sp.statut) ? sp.statut : null;
-
   const data = await repo.listMessages(statut).catch(() => null);
 
   return (
     <>
-      <AdminHeader title="Messages" description="Messages reçus via le formulaire de contact." />
-      <nav aria-label="Filtrer par statut" className="mb-6 flex flex-wrap gap-2">
-        {[{ value: null, label: "Actifs" }, ...messageStatuses].map((s) => (
+      <PageHeader title="Messages" subtitle="Messages reçus via la page Contact." />
+      <div className="d-flex flex-wrap gap-2 mb-4" role="navigation" aria-label="Filtrer par statut">
+        {[{ value: null as string | null, label: "Actifs" }, ...messageStatuses].map((s) => (
           <Link
             key={s.value ?? "all"}
             href={s.value ? `/admin/messages?statut=${s.value}` : "/admin/messages"}
             aria-current={statut === s.value ? "page" : undefined}
-            className={cn(
-              "border px-3 py-1.5 text-xs font-semibold",
-              statut === s.value ? "border-charbon bg-charbon text-ivoire" : "border-charbon/15 bg-blanc hover:border-charbon",
-            )}
+            className={`btn btn-sm rounded-pill ${statut === s.value ? "btn-primary" : "btn-outline-secondary"}`}
           >
             {s.label}
           </Link>
         ))}
-      </nav>
+      </div>
       {!data ? (
-        <ConfigNotice />
-      ) : data.length ? (
-        <ul className="space-y-4">
-          {data.map((m) => (
-            <li key={m.id}>
-              <Panel>
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
-                    <p className="font-semibold">{m.subject}</p>
-                    <p className="mt-1 text-sm text-encre">
-                      {m.full_name} ·{" "}
-                      <a href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.subject}`)}`} className="underline underline-offset-4">
-                        {m.email}
-                      </a>
-                      {m.phone ? ` · ${m.phone}` : ""} · {formatDateTime(m.created_at)}
-                    </p>
-                  </div>
-                  <form action={updateMessageStatus} className="flex items-center gap-2">
-                    <input type="hidden" name="id" value={m.id} />
-                    {m.status === "nouveau" ? <Pill tone="terracotta">Nouveau</Pill> : null}
-                    <label htmlFor={`s-${m.id}`} className="sr-only">
-                      Statut
-                    </label>
-                    <select id={`s-${m.id}`} name="status" defaultValue={m.status} className="border border-charbon/15 bg-blanc px-2 py-1.5 text-xs">
-                      {messageStatuses.map((s) => (
-                        <option key={s.value} value={s.value}>
-                          {s.label}
-                        </option>
-                      ))}
-                    </select>
-                    <button className="bg-charbon px-3 py-1.5 text-xs font-semibold text-ivoire">OK</button>
-                  </form>
-                </div>
-                <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed">{m.message}</p>
-              </Panel>
-            </li>
-          ))}
-        </ul>
+        <DbNotice />
+      ) : !data.length ? (
+        <EmptyState title={statut ? "Aucun message avec ce statut" : "Boîte de réception vide"} text="Les messages envoyés depuis la page Contact apparaîtront ici." />
       ) : (
-        <EmptyState
-          title={statut ? "Aucun message avec ce statut" : "Boîte de réception vide"}
-          text="Les messages envoyés depuis la page Contact apparaîtront ici."
-        />
+        <div className="card">
+          <div className="card-body">
+            <DataGrid
+              rows={data.map((m) => ({ id: m.id, subject: m.subject, full_name: m.full_name, email: m.email, message: m.message, status: m.status, created_at: m.created_at }))}
+              order={[[3, "desc"]]}
+              columns={[
+                { key: "subject", title: "Objet", kind: "strong", sub: "message", href: "/admin/messages/", priority: 1 },
+                { key: "full_name", title: "Expéditeur", sub: "email", priority: 3 },
+                { key: "status", title: "Statut", kind: "messageStatus", priority: 2 },
+                { key: "created_at", title: "Reçu le", kind: "datetime", priority: 4 },
+              ]}
+            />
+          </div>
+        </div>
       )}
     </>
   );

@@ -1,10 +1,10 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { requirePermission } from "@/lib/auth/session";
 import { repo } from "@/lib/repo";
 import { newsCategoryLabel } from "@/content/news";
-import { AdminHeader, ConfigNotice, EmptyState, Pill, Table } from "@/components/admin/ui";
-import { LinkButton } from "@/components/ui/button";
-import { formatDateTime } from "@/lib/utils";
+import { DataGrid } from "@/components/admin/data-table";
+import { DbNotice, EmptyState, PageHeader } from "@/components/admin/ui";
 
 export const metadata = { title: "Actualités" };
 export const instant = false; // session-bound back-office page
@@ -12,46 +12,33 @@ export const instant = false; // session-bound back-office page
 export default async function AdminNewsPage() {
   await requirePermission("content.manage");
   const data = await repo.listNews().catch(() => null);
-
+  const add = (
+    <Link href="/admin/actualites/nouveau" className="btn btn-primary d-inline-flex align-items-center gap-2">
+      <Plus size={18} /> Nouvel article
+    </Link>
+  );
   return (
     <>
-      <AdminHeader
-        title="Actualités"
-        description="Tant qu’aucun article n’est publié, le site affiche les articles de conseil fournis avec le site."
-        action={
-          <LinkButton href="/admin/actualites/nouveau" size="sm">
-            Nouvel article
-          </LinkButton>
-        }
-      />
+      <PageHeader title="Actualités" subtitle="Le journal du site. Tant qu’aucun article n’est publié, le site affiche les articles de conseil fournis." actions={add} />
       {!data ? (
-        <ConfigNotice />
+        <DbNotice />
       ) : !data.length ? (
-        <EmptyState
-          title="Aucun article"
-          text="Le site affiche les articles de conseil fournis tant qu’aucun article n’est publié ici."
-          action={
-            <LinkButton href="/admin/actualites/nouveau" size="sm">
-              Nouvel article
-            </LinkButton>
-          }
-        />
+        <EmptyState title="Aucun article" text="Partagez conseils, tendances et nouvelles de l’entreprise." action={add} />
       ) : (
-        <Table head={["Titre", "Catégorie", "Statut", "Modifié le"]}>
-          {data?.map((p) => (
-            <tr key={p.id} className="hover:bg-ivoire/60">
-              <td className="px-4 py-3">
-                <Link href={`/admin/actualites/${p.id}`} className="font-semibold underline-offset-4 hover:underline">
-                  {p.title}
-                </Link>
-                <span className="block text-xs text-encre">/{p.slug}</span>
-              </td>
-              <td className="px-4 py-3">{newsCategoryLabel(p.category)}</td>
-              <td className="px-4 py-3">{p.published ? <Pill tone="olive">Publié</Pill> : <Pill>Brouillon</Pill>}</td>
-              <td className="px-4 py-3 text-xs text-encre">{formatDateTime(p.updated_at)}</td>
-            </tr>
-          ))}
-        </Table>
+        <div className="card">
+          <div className="card-body">
+            <DataGrid
+              rows={data.map((p) => ({ id: p.id, title: p.title, excerpt: p.excerpt, category: newsCategoryLabel(p.category), published: p.published, updated_at: p.updated_at }))}
+              order={[[3, "desc"]]}
+              columns={[
+                { key: "title", title: "Titre", kind: "strong", sub: "excerpt", href: "/admin/actualites/", priority: 1 },
+                { key: "category", title: "Catégorie", priority: 3 },
+                { key: "published", title: "Statut", kind: "published", priority: 2 },
+                { key: "updated_at", title: "Modifié le", kind: "datetime", priority: 4 },
+              ]}
+            />
+          </div>
+        </div>
       )}
     </>
   );

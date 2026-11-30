@@ -1,7 +1,7 @@
 /**
  * Roles & permissions (cahier des charges §9 — moindre privilège).
- * This map drives the back-office UI; the database enforces the same rules
- * through Row Level Security (supabase/migrations), which is authoritative.
+ * This map is the single source of truth: every admin page and server action
+ * checks it on the server before touching the database.
  */
 
 export const appRoles = ["super_admin", "admin", "commercial", "formations", "boutique", "editeur", "client"] as const;

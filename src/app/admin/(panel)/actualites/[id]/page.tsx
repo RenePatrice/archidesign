@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { ExternalLink } from "lucide-react";
 import { requirePermission } from "@/lib/auth/session";
 import { repo } from "@/lib/repo";
 import { deleteNews } from "@/lib/actions/admin";
-import { AdminHeader } from "@/components/admin/ui";
-import { NewsForm, type NewsRecord } from "@/components/admin/news-form";
-import { ConfirmSubmit } from "@/components/admin/confirm-submit";
+import { NewsForm, type NewsRecord } from "@/components/admin/forms";
+import { ConfirmSubmit } from "@/components/admin/buttons";
+import { PageHeader } from "@/components/admin/ui";
 
 export const metadata = { title: "Modifier l’article" };
 export const instant = false; // session-bound back-office page
@@ -21,19 +22,19 @@ export default async function EditNewsPage({ params, searchParams }: PageProps<"
 
   return (
     <>
-      <AdminHeader
+      <PageHeader
         back={{ href: "/admin/actualites", label: "Actualités" }}
         title={post.title}
-        action={
+        actions={
           post.published ? (
-            <Link href={`/actualites/${post.slug}`} target="_blank" className="text-sm underline underline-offset-4">
-              Voir sur le site
+            <Link href={`/actualites/${post.slug}`} target="_blank" className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+              Voir sur le site <ExternalLink size={14} />
             </Link>
           ) : undefined
         }
       />
       <NewsForm post={post} created={created} />
-      <form action={deleteNews} className="mt-12 border-t border-charbon/10 pt-6">
+      <form action={deleteNews} className="mt-4 pt-4 border-top">
         <input type="hidden" name="id" value={post.id} />
         <ConfirmSubmit message="Supprimer définitivement cet article ?">Supprimer l’article</ConfirmSubmit>
       </form>
