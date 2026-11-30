@@ -163,7 +163,10 @@
   }
 }
 
-/* stroke-draw animation for line illustrations */
+/* stroke-draw animation for line illustrations.
+   Solid strokes trace themselves; dashed strokes and labels fade in
+   (a CSS dasharray would otherwise replace their dash pattern).
+   `--d` on a group delays its step. */
 @keyframes draw {
   from {
     stroke-dashoffset: var(--len, 1200);
@@ -172,27 +175,47 @@
     stroke-dashoffset: 0;
   }
 }
-.draw path,
-.draw line,
-.draw polyline,
-.draw rect,
-.draw polygon,
-.draw circle {
-  stroke-dasharray: var(--len, 1200);
-  stroke-dashoffset: var(--len, 1200);
-  animation: draw 2.4s var(--ease-archi) forwards;
-}
-@media (prefers-reduced-motion: reduce) {
-  .draw path,
-  .draw line,
-  .draw polyline,
-  .draw rect,
-  .draw polygon,
-  .draw circle {
-    stroke-dasharray: none;
-    stroke-dashoffset: 0;
-    animation: none;
+@keyframes draw-fade {
+  from {
+    opacity: 0;
   }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .draw :is(path, line, polyline, rect, polygon, circle):not([stroke-dasharray]) {
+    stroke-dasharray: var(--len, 1200);
+    stroke-dashoffset: var(--len, 1200);
+    animation: draw 2.4s var(--ease-archi) var(--d, 0s) forwards;
+  }
+  .draw :is([stroke-dasharray], text) {
+    animation: draw-fade 1.2s ease-out calc(var(--d, 0s) + 0.6s) both;
+  }
+}
+
+/* hero drawing */
+.hero-solid,
+.hero-solid polygon {
+  fill: var(--paper, var(--color-ivoire));
+}
+.hero-label {
+  fill: currentColor;
+  stroke: none;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  opacity: 0.7;
+}
+.hero-label-accent {
+  fill: var(--color-terracotta-light);
+  opacity: 1;
+}
+.hero-parallax {
+  translate: calc(var(--px, 0) * -14px) calc(var(--py, 0) * -10px);
+  transition: translate 0.9s var(--ease-archi);
+}
+.hero-parallax-soft {
+  translate: calc(var(--px, 0) * 6px) calc(var(--py, 0) * 4px);
+  transition: translate 1.2s var(--ease-archi);
 }
 
 /* scroll-driven reveal — visible by default, animated only where supported */

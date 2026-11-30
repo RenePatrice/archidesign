@@ -5,8 +5,9 @@ import { poles, valueChain, workProcess } from "@/content/poles";
 import { trainings } from "@/content/trainings";
 import { shopCategories } from "@/content/shop";
 import { getNews, getProjects, getTestimonials } from "@/lib/data/public";
-import { HeroDrawing, Illustration } from "@/components/illustrations";
-import { LinkButton, TextLink } from "@/components/ui/button";
+import { Illustration } from "@/components/illustrations";
+import { HomeHero } from "@/components/home/hero";
+import { TextLink } from "@/components/ui/button";
 import { Eyebrow, Section, SectionHeader } from "@/components/ui/section";
 import { Reveal } from "@/components/ui/reveal";
 import { NewsCard, ProjectCard } from "@/components/site/cards";
@@ -33,40 +34,7 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd).replace(/</g, "\\u003c") }} />
 
-      {/* ---------------------------------------------------------- HERO */}
-      <section className="blueprint relative overflow-hidden bg-ivoire">
-        <div className="container-archi grid-editorial md:min-h-[min(calc(100dvh-5rem),56rem)] items-center gap-y-10 pb-16 pt-12 md:pb-24">
-          <div className="col-span-4 md:col-span-7">
-            <Eyebrow className="text-encre">Architecture · BTP · Design · Arts graphiques · Formation · Commerce</Eyebrow>
-            <h1 className="mt-8 text-display">
-              De l’idée à la réalisation, <em className="text-terracotta not-italic md:italic">nous donnons forme</em> à vos ambitions.
-            </h1>
-            <p className="mt-8 max-w-xl text-lg leading-relaxed text-charbon-soft">{site.description}</p>
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-              <LinkButton href="/devis" size="lg">
-                Demander un devis
-              </LinkButton>
-              <LinkButton href="/expertises" variant="outline" size="lg">
-                Découvrir nos expertises
-              </LinkButton>
-            </div>
-          </div>
-          <div className="col-span-4 md:col-span-5">
-            <HeroDrawing className="mx-auto w-full max-w-sm text-charbon/80 md:max-w-xl" />
-          </div>
-        </div>
-        <div className="border-t border-charbon/10">
-          <ul className="container-archi grid grid-cols-2 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-encre md:grid-cols-5">
-            {poles.map((p) => (
-              <li key={p.slug} className="border-charbon/10 py-5 pr-4 md:border-r md:last:border-r-0 md:[&:not(:first-child)]:pl-6">
-                <Link href={`/expertises/${p.slug}`} className="hover:text-terracotta">
-                  <span className="text-terracotta">{p.number}</span> {p.shortTitle}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <HomeHero />
 
       {/* ---------------------------------------------------------- ENTREPRISE */}
       <Section labelledBy="entreprise-title">
